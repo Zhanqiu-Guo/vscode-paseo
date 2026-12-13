@@ -8,9 +8,9 @@
 
 [完整使用指南](docs/guide.zh-CN.md) · 安装与升级、历史、审批、文件引用、用量和排错。以下截图使用模拟数据。
 
-在底栏选择模型和思考强度。空闲会话也可以切换。悬停圆环查看上下文，点击打开用量。设置中的「工作区工具」提供 Git 差异、手机配对、主机管理和定时任务。
+点击附件旁的模型名，悬停浏览供应商并选择模型。点击模型旁的强度可调整思考设置。空闲会话也可以切换。悬停圆环查看上下文，点击打开用量。设置中的「工作区工具」提供 Git 差异、手机配对、主机管理和定时任务。
 
-![Paseo sidebar](docs/images/start-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
+![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## 快速开始
 

@@ -8,9 +8,9 @@ This is an independent, unofficial extension. Paseo and the model providers are 
 
 [User guide](docs/guide.md) · Installation, history, approval modes, references and usage. Screenshots use sample data.
 
-Choose a model and thinking level below the prompt, including in idle sessions. Hover over the context ring for token counts or click for usage. Open Workspace tools in Settings for Git diffs, mobile pairing, host registration and schedules.
+Click the model next to the paperclip. Hover over a provider to browse its models, then click one to select it. Adjust thinking in the same toolbar. Hover over the context ring for token counts or click for usage. Open Workspace tools in Settings for Git diffs, mobile pairing, host registration and schedules.
 
-![Paseo sidebar](docs/images/start-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
+![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## Try the alpha
 

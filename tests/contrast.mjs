@@ -115,6 +115,7 @@ const data = {
   ],
   providers: [
     { provider: "codex", label: "Codex", defaultMode: "auto-review" },
+    { provider: "claude", label: "Claude" },
     { provider: "antigravity", label: "Antigravity" },
   ],
   folder: "/project",
@@ -144,6 +145,36 @@ const options = {
 await send(data);
 await send({ catalog: "codex", options });
 await verify("start");
+p.setDefaultTimeout(3500);
+await p.click("#choose");
+await p.hover('[data-provider="claude"]');
+assert.equal(await p.evaluate(() => window.sent.at(-1).preview), true);
+await send({
+  catalog: "claude",
+  preview: true,
+  options: {
+    modes: [{ id: "default", label: "Default" }],
+    models: ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"].map((label) => ({
+      id: label,
+      label,
+    })),
+  },
+});
+assert.equal(await p.inputValue("#provider"), "codex");
+await verify("picker");
+assert.ok(
+  await p.evaluate(
+    () =>
+      document.getElementById("picker").getBoundingClientRect().bottom <=
+      document.getElementById("text").getBoundingClientRect().top,
+  ),
+);
+await p.fill("#modelQuery", "son");
+assert.equal(await p.locator("#families button").count(), 1);
+await p.click("#families button");
+assert.equal(await p.inputValue("#provider"), "claude");
+assert.equal(await p.inputValue("#model"), "Sonnet 5.5");
+assert.equal(await p.inputValue("#mode"), "default");
 await send({ ...data, id: "x", meta: options });
 await send({
   id: "x",
@@ -156,6 +187,11 @@ await send({
   ],
 });
 await verify("chat");
+assert.match(await p.innerText(".assistant strong"), /GPT-5.5/);
+await p.click("#choose");
+assert.equal(await p.locator("#vendors button").count(), 1);
+await p.keyboard.press("Escape");
+assert.ok(await p.isHidden("#picker"));
 await send({ id: "x", activity: "running" });
 await send({
   id: "x",
@@ -219,6 +255,24 @@ await verify("settings");
 await p.click("#close");
 for (const width of [260, 320, 460, 920]) {
   await p.setViewportSize({ width, height: 620 });
+  assert.ok(
+    await p.evaluate(() => {
+      const row = document.getElementById("toolbar");
+      const children = [...row.children].filter((x) => x.offsetWidth);
+      return (
+        row.scrollWidth <= row.clientWidth &&
+        children.every(
+          (x) =>
+            Math.abs(
+              x.getBoundingClientRect().top +
+                x.offsetHeight / 2 -
+                row.getBoundingClientRect().top -
+                row.offsetHeight / 2,
+            ) < 2,
+        )
+      );
+    }),
+  );
   for (const id of ["history", "usage", "settings", "close"]) {
     await p.click("#" + id, { timeout: 1500 });
     assert.equal(
@@ -266,4 +320,38 @@ assert.equal(
 );
 await p.selectOption("#thinking", "medium");
 assert.equal(await p.evaluate(() => window.sent.at(-1).thinking), "medium");
+await send({
+  ...data,
+  id: "x",
+  manual: true,
+  meta: {
+    ...options,
+    models: [{ ...options.models[0], label: "Claude Opus 5.5 (1M context)" }],
+  },
+});
+await p.setViewportSize({ width: 260, height: 500 });
+assert.ok(
+  await p.evaluate(
+    () =>
+      document.querySelector("#toolbar").scrollWidth <=
+      document.querySelector("#toolbar").clientWidth,
+  ),
+);
+await send({
+  ...data,
+  id: "x",
+  meta: {
+    ...options,
+    max: undefined,
+    used: undefined,
+    models: [{ ...options.models[0], max: 128000 }],
+  },
+});
+assert.equal(await p.getAttribute("#meter", "data-unknown"), "true");
+assert.match(await p.getAttribute("#meter", "title"), /model limit/);
+await p.click("#rename");
+assert.deepEqual(
+  await p.evaluate(() => [window.sent.at(-1).type, window.sent.at(-1).id]),
+  ["rename", "x"],
+);
 await b.close();

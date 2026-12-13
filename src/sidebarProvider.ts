@@ -28,6 +28,7 @@ type Message = {
   model?: string;
   thinking?: string;
   force?: boolean;
+  preview?: boolean;
 };
 function validateModel(meta: Meta, m: Message) {
   const model = meta.models?.find((x) =>
@@ -202,6 +203,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           "select",
           "refresh",
           "scope",
+          "rename",
           "send",
           "poll",
           "stop",
@@ -252,6 +254,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         }
         if (
           [
+            "rename",
             "send",
             "stop",
             "allow",
@@ -264,7 +267,28 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           const selected = agents.find((a) => a.id === id);
           if (m.id !== id || (!selected && (id || m.type !== "send")))
             throw Error("Session changed. Refresh first.");
-          if (m.type === "send") {
+          if (m.type === "rename") {
+            if (!selected) throw Error("Session unavailable");
+            const name = await vs.window.showInputBox({
+              title: vs.env.language.startsWith("zh")
+                ? "修改会话标题"
+                : "Rename session",
+              value: selected.name,
+              validateInput: (value) =>
+                value.trim()
+                  ? undefined
+                  : vs.env.language.startsWith("zh")
+                    ? "请输入标题"
+                    : "Enter a title",
+            });
+            if (
+              name?.trim() &&
+              name.trim() !== selected.name &&
+              !disposed &&
+              id === selected.id
+            )
+              await client.rename(id, name);
+          } else if (m.type === "send") {
             const provider = m.provider || "";
             if (!id) {
               workspace = await client.workspace(folder).catch(() => undefined);
@@ -563,9 +587,9 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
             catalogs.get(p) ||
             (await client.metadata(setting, "provider:" + p));
           catalogs.set(p, meta);
-          post({ catalog: p, options: meta });
+          post({ catalog: p, preview: m.preview, options: meta });
         } catch {
-          post({ catalog: p, options: {} });
+          post({ catalog: p, preview: m.preview, options: {} });
         }
         return;
       }

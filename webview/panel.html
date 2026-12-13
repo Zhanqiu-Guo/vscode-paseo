@@ -80,10 +80,6 @@
         display: flex;
         align-items: center;
       }
-      #context {
-        border-bottom: 1px solid var(--line);
-        padding-bottom: 9px;
-      }
       main {
         font-family: var(--vscode-editor-font-family, monospace);
         font-size: 12px;
@@ -190,15 +186,6 @@
       #send {
         margin-left: auto;
       }
-      #mode {
-        max-width: 56%;
-      }
-      #model {
-        flex: 1.35;
-      }
-      #compose div {
-        gap: 3px;
-      }
       @media (min-width: 620px) {
         body {
           max-width: 870px;
@@ -269,27 +256,6 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-      }
-      #brand:before {
-        content: "";
-        display: inline-block;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--vscode-charts-green, #55bf9d);
-        margin-right: 7px;
-        vertical-align: 2px;
-      }
-      body.off #brand:before {
-        background: var(--vscode-charts-orange, #eaac52);
-      }
-      #context {
-        border: 0;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        overflow: hidden;
-        padding: 1px 2px;
-        flex-shrink: 0;
       }
       #start,
       main {
@@ -375,15 +341,6 @@
         border-radius: 7px;
         padding: 6px 11px;
       }
-      footer {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 12px;
-      }
-      footer button {
-        padding: 3px 4px;
-      }
       #meter {
         margin-left: auto;
         display: flex;
@@ -438,10 +395,6 @@
       #drawer p {
         overflow-wrap: anywhere;
         line-height: 1.5;
-      }
-      #mode {
-        max-width: 53%;
-        flex: 0 1 auto;
       }
       #modeInfo {
         color: var(--muted);
@@ -563,7 +516,6 @@
       }
       #compose textarea,
       #compose select,
-      footer select,
       header button,
       #drawer button {
         color: var(--fg);
@@ -881,13 +833,6 @@
       header button {
         color: var(--muted);
       }
-      #context {
-        display: block;
-        font-size: 11.5px;
-        color: var(--muted);
-        padding-bottom: 9px;
-        border-bottom: 1px solid var(--line);
-      }
       #start {
         padding: clamp(14px, 5vh, 64px) 4px 12px;
       }
@@ -1029,7 +974,7 @@
       }
       #chatBar:has(#fold[hidden]) {
         position: absolute;
-        top: 72px;
+        top: 44px;
         width: 100%;
         left: 0;
         height: 0;
@@ -1063,70 +1008,8 @@
         padding: 3px 6px;
         resize: vertical;
       }
-      #compose div {
-        margin-top: 4px;
-        gap: 2px;
-      }
-      #compose button:not(#send) {
-        color: var(--muted);
-        padding: 6px;
-        line-height: 0;
-      }
-      #compose button:hover:not(#send) {
-        color: var(--fg);
-      }
-      #compose #mode {
-        appearance: none;
-        -webkit-appearance: none;
-        flex: 0 1 auto;
-        min-width: 0;
-        max-width: none;
-        font-size: 12px;
-        text-overflow: ellipsis;
-        border: 0;
-        background: none;
-        padding: 3px 6px;
-        color: var(--muted);
-        margin-left: 2px;
-      }
-      #compose #mode:hover {
-        background: var(--soft);
-      }
       #modeInfo {
         margin-top: 2px;
-      }
-      footer {
-        min-width: 0;
-        gap: 1px;
-        flex-shrink: 0;
-      }
-      footer select {
-        border: 0;
-        background: none;
-        color: var(--fg);
-        padding: 2px;
-        font-size: 12px;
-        min-width: 0;
-        text-overflow: ellipsis;
-      }
-      footer select:hover {
-        background: var(--soft);
-      }
-      footer select:disabled {
-        opacity: 1;
-        color: var(--muted);
-      }
-      footer #model {
-        flex: 1.65;
-      }
-      footer #provider {
-        flex: 1;
-        max-width: 105px;
-      }
-      footer #thinking {
-        flex: 1;
-        max-width: 105px;
-        color: var(--muted);
       }
       #meter {
         flex: none;
@@ -1178,22 +1061,10 @@
           max-width: 590px;
           margin: auto;
         }
-        #model {
-          max-width: 250px;
-        }
       }
       @media (max-width: 300px) {
         body {
           padding-inline: 7px;
-        }
-        #compose button:not(#send) {
-          padding: 4px;
-        }
-        footer select {
-          font-size: 11px;
-        }
-        #compose #mode {
-          font-size: 11px;
         }
       }
 
@@ -1227,15 +1098,260 @@
         --literal: #683200;
         --error: #850000;
       }
+
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      #brand {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+      #rename svg {
+        width: 14px;
+        height: 14px;
+      }
+      #running {
+        margin-right: auto;
+        padding-inline: 3px;
+        color: var(--accent);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      #compose {
+        position: relative;
+        padding: 0;
+        border-radius: 13px;
+      }
+      #compose textarea {
+        padding: 10px 12px;
+        min-height: 72px;
+        border: 0;
+      }
+      #toolbar {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        padding: 6px;
+        border-top: 1px solid var(--line);
+      }
+      #toolbar > button:not(#send),
+      #permission {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 28px;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: var(--muted);
+        border-radius: 7px;
+      }
+      #toolbar > button:not(#send):hover,
+      #permission:hover,
+      #choose:not(:disabled):hover,
+      #effort:hover {
+        background: var(--soft);
+        color: var(--fg);
+      }
+      #toolbar #send {
+        margin-left: 0;
+        border-radius: 9px;
+        flex-basis: 29px;
+        height: 29px;
+      }
+      #toolbar #meter {
+        margin-left: auto;
+      }
+      #chip {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        border-radius: 9px;
+        font-size: 12px;
+      }
+      #choose,
+      #level {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 24px;
+      }
+      #choose {
+        border: 0;
+        background: none;
+        font-weight: 500;
+        color: var(--fg);
+        padding: 0 7px;
+        border-radius: 8px;
+        min-width: 0;
+      }
+      #effort,
+      #permission {
+        position: relative;
+        color: var(--muted);
+      }
+      #effort {
+        border-left: 1px solid var(--line);
+        border-radius: 0 8px 8px 0;
+        min-width: 0;
+        max-width: 46%;
+        flex-shrink: 0;
+      }
+      #level {
+        padding: 0 6px;
+        font-size: 11px;
+      }
+      #compose #mode,
+      #compose #thinking {
+        appearance: none;
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      #permission:focus-within,
+      #effort:focus-within,
+      #choose:focus-visible {
+        outline: 1px solid var(--accent);
+      }
+      #toolbar #permission[data-tier="auto"] {
+        color: var(--accent);
+      }
+      #toolbar #permission[data-tier="elevated"] {
+        color: var(--error);
+      }
+      #picker {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: -1px;
+        width: min(100% + 2px, 580px);
+        background: var(--surface);
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        box-shadow: 0 10px 34px #0003;
+        overflow: hidden;
+        z-index: 6;
+      }
+      @media (max-height: 350px) {
+        #picker {
+          bottom: 45px;
+        }
+      }
+      #picker input {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 11px 12px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: transparent;
+        color: var(--fg);
+        font: inherit;
+        outline-offset: -2px;
+      }
+      #columns {
+        display: grid;
+        grid-template-columns: 34% 1fr;
+        height: clamp(90px, min(37vh, 100vh - 210px), 320px);
+      }
+      #vendors,
+      #families {
+        overflow: auto;
+        padding: 5px;
+        min-width: 0;
+      }
+      #vendors {
+        border-right: 1px solid var(--line);
+        background: var(--bg);
+      }
+      #picker button {
+        display: block;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        width: 100%;
+        border: 0;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--fg);
+        background: transparent;
+        border-radius: 6px;
+        padding: 8px;
+      }
+      #picker button:hover,
+      #picker button:focus-visible,
+      #picker button[aria-pressed="true"] {
+        background: var(--soft);
+      }
+      #picker button[aria-pressed="true"] {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      #families small {
+        display: block;
+        padding: 7px;
+        font-size: 11px;
+      }
+      #families button[aria-pressed="true"]:after {
+        content: " ✓";
+      }
+      #picker[hidden],
+      #effort[hidden],
+      #thinking[hidden],
+      #toolbar [hidden] {
+        display: none;
+      }
+      @media (max-width: 415px) {
+        #toolbar #diff:not(#send) {
+          display: none;
+        }
+      }
+      @media (max-width: 340px) {
+        #toolbar {
+          gap: 1px;
+          padding: 5px;
+        }
+        #toolbar > button:not(#send),
+        #toolbar #permission {
+          width: 23px;
+        }
+        #chip {
+          font-size: 11px;
+        }
+        #choose,
+        #level {
+          padding-inline: 4px;
+        }
+        header button {
+          padding: 3px;
+        }
+      }
+      @media (max-width: 300px) {
+        #picker button {
+          font-size: 11px;
+          padding: 6px 3px;
+        }
+        #columns {
+          grid-template-columns: 38% 1fr;
+        }
+      }
     </style>
   </head>
   <body class="off">
     <header>
-      <span id="brand">Paseo</span><button id="history"></button
+      <span id="brand">Paseo</span><button id="rename" hidden></button
+      ><small id="running"></small><button id="history"></button
       ><button id="usage"></button><button id="refresh"></button
       ><button id="settings"></button><button id="new"></button>
     </header>
-    <small id="context"></small>
+
     <select hidden id="sessions" aria-label="Sessions"></select>
     <section id="start">
       <svg id="mark" viewBox="0 0 40 40" aria-hidden="true">
@@ -1267,31 +1383,53 @@
         aria-label="Prompt"
         maxlength="16000"
       ></textarea>
-      <div>
-        <button id="pick"></button><button id="voice"></button
-        ><button id="diff"></button
-        ><select id="mode" aria-label="Approval mode"></select
-        ><button id="send" disabled></button>
-      </div>
+      <section id="toolbar">
+        <button id="pick"></button>
+        <span id="chip">
+          <button
+            id="choose"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="picker"
+            disabled
+          ></button>
+          <label id="effort" hidden
+            ><span id="level"></span
+            ><select id="thinking" aria-label="Thinking"></select
+          ></label>
+        </span>
+        <button id="meter">
+          <svg viewBox="0 0 28 28" aria-hidden="true">
+            <circle id="track" cx="14" cy="14" r="11" pathLength="100" />
+            <circle
+              id="arc"
+              cx="14"
+              cy="14"
+              r="11"
+              pathLength="100"
+              stroke-dasharray="0 100"
+            /></svg
+          ><span></span>
+        </button>
+        <button id="diff"></button><button id="voice"></button>
+        <label id="permission"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path id="shield" /></svg
+          ><select id="mode" aria-label="Approval mode"></select
+        ></label>
+        <button id="send" disabled></button>
+      </section>
+      <section id="picker" role="dialog" hidden>
+        <input id="modelQuery" type="search" autocomplete="off" />
+        <section id="columns">
+          <nav id="vendors"></nav>
+          <section id="families"></section>
+        </section>
+      </section>
+      <section hidden>
+        <select id="provider"></select
+        ><select id="model"></select>
+      </section>
     </section>
-    <footer>
-      <select id="provider" aria-label="Provider"></select
-      ><select id="model" aria-label="Model"></select
-      ><select id="thinking" aria-label="Thinking"></select>
-      <button id="meter">
-        <svg viewBox="0 0 28 28" aria-hidden="true">
-          <circle id="track" cx="14" cy="14" r="11" pathLength="100" />
-          <circle
-            id="arc"
-            cx="14"
-            cy="14"
-            r="11"
-            pathLength="100"
-            stroke-dasharray="0 100"
-          /></svg
-        ><span></span>
-      </button>
-    </footer>
     <section id="modeInfo"></section>
     <section hidden id="drawer">
       <div>
@@ -1358,9 +1496,10 @@
         meta = {},
         account = null,
         active,
-        activeTail = 80;
+        sessionPath = "";
       const save = () => api.setState?.(prefs);
       const icons = {
+        rename: "M14 5l5 5 M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15z",
         voice:
           "M9 6a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0z M5 11a7 7 0 0 0 14 0M12 18v4",
         diff: "M4 3h16v18H4z M9 8h6M12 5v6M9 16h6",
@@ -1374,6 +1513,7 @@
         pick: "M8 12l7-7a4 4 0 0 1 6 6L11 21A6 6 0 0 1 3 13L14 2M7 15l10-10",
       };
       for (const [k, label] of Object.entries({
+        rename: tr("Rename session", "修改会话标题"),
         voice: tr("Dictate into draft", "语音听写"),
         diff: tr("Review Git changes", "查看 Git 改动"),
         history: tr("History", "历史记录"),
@@ -1441,6 +1581,23 @@
       $("reload").textContent = tr("Refresh provider usage", "刷新账号用量");
       $("advanced").onclick = () => api.postMessage({ type: "settings" });
       $("tab").onclick = () => api.postMessage({ type: "tab" });
+      $("rename").onclick = () => {
+        if (current) request("rename");
+      };
+      $("brand").ondblclick = () => $("rename").click();
+      function heading() {
+        $("rename").hidden = !current;
+        $("running").textContent =
+          active?.status === "running" ? tr("Running", "运行中") : "";
+        $("brand").title = [
+          $("brand").textContent,
+          sessionPath,
+          active?.provider,
+          active?.status,
+        ]
+          .filter(Boolean)
+          .join("\n");
+      }
       $("pick").onclick = () => api.postMessage({ type: "pick" });
 
       $("folders").onchange = () => {
@@ -1678,12 +1835,235 @@
           $("text").focus();
         };
       }
+      const picker = $("picker"),
+        modelButton = $("choose"),
+        query = $("modelQuery");
+      const previews = new Map();
+      let browsing = "";
+      query.placeholder = tr("Search models…", "搜索模型…");
+      query.setAttribute("aria-label", query.placeholder);
+      picker.setAttribute("aria-label", tr("Select a model", "选择模型"));
+      function providerId() {
+        return current
+          ? meta.provider || active?.provider?.split("/")[0]
+          : $("provider").value;
+      }
+      function speaker(e, head) {
+        const id = e.model || meta.model;
+        if (head && !e.model && id)
+          head.title = tr(
+            "Session model · message model unavailable",
+            "会话模型 · 此消息未提供独立的模型信息",
+          );
+        return (
+          meta.models?.find((x) => x.id === id)?.label ||
+          id ||
+          providers.find((p) => p.provider === providerId())?.label ||
+          providerId() ||
+          "Paseo"
+        );
+      }
+      function syncChip() {
+        const model = $("model"),
+          thinking = $("thinking"),
+          mode = $("mode");
+        const vendor = providerId();
+        const name = model.selectedOptions[0]?.textContent;
+        modelButton.textContent =
+          (model.value && name) ||
+          (current
+            ? speaker({})
+            : providers.find((p) => p.provider === vendor)?.label) ||
+          tr("Select model", "选择模型");
+        modelButton.title = [
+          vendor,
+          name,
+          model.value !== name ? model.value : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        modelButton.disabled =
+          busy || !ready || (current ? model.disabled : !providers.length);
+        $("effort").hidden = thinking.hidden || !thinking.options.length;
+        $("level").textContent = thinking.selectedOptions[0]?.textContent || "";
+        $("effort").title = thinking.title;
+        const permission = $("permission");
+        const option = meta.modes?.find((x) => x.id === mode.value);
+        const elevated =
+          option?.permissionTier === "dangerous" ||
+          /bypass|full|dangerous|unrestricted/i.test(mode.value) ||
+          (vendor === "antigravity" && mode.value === "auto");
+        const auto = /auto/i.test(mode.value);
+        permission.dataset.tier = elevated
+          ? "elevated"
+          : auto
+            ? "auto"
+            : "review";
+        $("shield").setAttribute(
+          "d",
+          elevated
+            ? "M12 3L2 21H22ZM12 9v5m0 3v.5"
+            : auto
+              ? "M14 2L4 14h7l-1 8 10-12h-7z"
+              : "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6",
+        );
+        permission.title = mode.title = [
+          tr("Approval", "审批"),
+          option?.label || mode.value,
+          option?.description,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        mode.setAttribute("aria-label", mode.title);
+        if (modelButton.disabled) closePicker();
+      }
+      function closePicker() {
+        picker.hidden = true;
+        modelButton.setAttribute("aria-expanded", "false");
+      }
+      function renderModels() {
+        const box = $("families");
+        box.replaceChildren();
+        const info = browsing === providerId() ? meta : previews.get(browsing);
+        const vendor =
+          providers.find((p) => p.provider === browsing)?.label || browsing;
+        add(box, "small", vendor);
+        if (
+          !info ||
+          (!current &&
+            !info.models &&
+            !info.modes &&
+            browsing === providerId() &&
+            !previews.has(browsing))
+        ) {
+          add(box, "small", tr("Loading…", "加载中…"));
+          return;
+        }
+        const term = query.value.trim().toLowerCase();
+        const list = (info.models || []).filter((x) =>
+          [x.label, x.id].join(" ").toLowerCase().includes(term),
+        );
+        if (!list.length) {
+          add(
+            box,
+            "small",
+            term
+              ? tr("No matching models", "无匹配模型")
+              : tr("No model list", "暂无模型列表"),
+          );
+          if (!current && !term && info.modes?.length)
+            add(box, "button", tr("Use default", "使用默认模型")).onclick =
+              () => selectModel(info, "");
+        }
+        for (const x of list) {
+          const b = add(box, "button", x.label || x.id);
+          b.title = [x.id, x.max ? fmt(x.max) + " tokens" : ""]
+            .filter(Boolean)
+            .join(" · ");
+          b.setAttribute(
+            "aria-pressed",
+            String(browsing === providerId() && x.id === $("model").value),
+          );
+          b.onclick = () => selectModel(info, x.id);
+        }
+      }
+      function selectModel(info, id) {
+        if (busy || modelButton.disabled || picker.hidden) return;
+        const changed = browsing !== providerId();
+        if (current && changed) return;
+        closePicker();
+        if (changed) {
+          $("provider").value = browsing;
+          meta = info;
+          selectors();
+        }
+        const model = $("model");
+        if (model.value !== id) {
+          model.value = id;
+          model.onchange();
+        } else syncChip();
+        $("text").focus();
+      }
+      function browse(id) {
+        browsing = id;
+        for (const b of $("vendors").children)
+          b.setAttribute("aria-pressed", String(b.dataset.provider === id));
+        if (id !== providerId() && !previews.has(id)) {
+          previews.set(id, null);
+          api.postMessage({ type: "catalog", provider: id, preview: true });
+        }
+        renderModels();
+      }
+      modelButton.onclick = () => {
+        if (!picker.hidden) {
+          closePicker();
+          return;
+        }
+        const id = providerId();
+        const vendors = $("vendors");
+        vendors.replaceChildren();
+        for (const p of current
+          ? [
+              providers.find((p) => p.provider === id) || {
+                provider: id,
+                label: id,
+              },
+            ]
+          : providers) {
+          const b = add(vendors, "button", p.label || p.provider);
+          b.dataset.provider = p.provider;
+          b.onmouseenter =
+            b.onfocus =
+            b.onclick =
+              () => {
+                if (browsing !== p.provider) browse(p.provider);
+              };
+        }
+        query.value = "";
+        picker.hidden = false;
+        modelButton.setAttribute("aria-expanded", "true");
+        browse(id);
+        query.focus();
+      };
+      query.oninput = renderModels;
+      picker.onkeydown = (e) => {
+        const inVendors = $("vendors").contains(e.target);
+        const first = (el) => $(el).querySelector("button");
+        if (e.key === "Escape") {
+          closePicker();
+          modelButton.focus();
+        } else if (e.key === "Enter" && e.target === query)
+          first("families")?.click();
+        else if (e.key === "ArrowRight" && inVendors)
+          first("families")?.focus();
+        else if (e.key === "ArrowLeft" && e.target !== query)
+          $("vendors").querySelector('[aria-pressed="true"]')?.focus();
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          const rows = [
+            ...$(inVendors ? "vendors" : "families").querySelectorAll("button"),
+          ];
+          const index = rows.indexOf(e.target);
+          rows[index + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+        } else return;
+        e.preventDefault();
+      };
+      for (const type of ["pointerdown", "focusin"])
+        document.addEventListener(type, (e) => {
+          if (
+            !picker.hidden &&
+            !picker.contains(e.target) &&
+            e.target !== modelButton
+          )
+            closePicker();
+        });
+
       function catalog() {
         meta = {};
         meter();
         $("thinking").hidden = true;
         $("model").replaceChildren(new Option(tr("Loading…", "加载中…"), ""));
         $("mode").replaceChildren();
+        syncChip();
         $("modeInfo").textContent = "";
         const p = $("provider").value;
         $("send").disabled = true;
@@ -1725,9 +2105,7 @@
         if (!mode.value && !current && modes.length) mode.selectedIndex = 0;
         if (!modes.length && !current)
           mode.add(new Option(tr("Modes unavailable", "模式不可用"), ""));
-        mode.title =
-          tr("Approval · ", "审批 · ") +
-          (modes.find((x) => x.id === mode.value)?.description || mode.value);
+        syncChip();
         updateAction();
         $("modeInfo").textContent =
           !current && !mode.value
@@ -1739,9 +2117,7 @@
         meter();
       }
       $("mode").onchange = () => {
-        const option = meta.modes?.find((x) => x.id === $("mode").value);
-        $("mode").title = option?.description || option?.label || "";
-        $("modeInfo").textContent = $("mode").title;
+        syncChip();
         if (current && $("mode").value !== meta.mode) request("mode");
       };
       function thinkingOptions() {
@@ -1778,20 +2154,22 @@
         const frozen = busy || !!(current && active?.status !== "idle");
         $("model").disabled = frozen || !meta.models?.length;
         $("thinking").disabled = frozen || $("thinking").options.length < 2;
+        syncChip();
       }
       $("thinking").onchange = () => {
         $("thinking").title =
           tr("Thinking · ", "推理强度 · ") +
           $("thinking").selectedOptions[0].textContent;
+        syncChip();
         if (current) request("thinking");
       };
       function fmt(n) {
         return Number.isFinite(n) ? n.toLocaleString() : "—";
       }
       function meter() {
-        const max = current
-          ? meta.max
-          : meta.models?.find((x) => x.id === $("model").value)?.max;
+        const modelId = current ? meta.model : $("model").value;
+        const catalogMax = meta.models?.find((x) => x.id === modelId)?.max;
+        const max = current ? (meta.max ?? catalogMax) : catalogMax;
         const used = current ? meta.used : null;
         const pct = max && Number.isFinite(used) ? (100 * used) / max : null;
         const meterButton = $("meter");
@@ -1806,7 +2184,15 @@
           (pct === null ? "—" : pct.toFixed(1) + "%");
         meterButton.querySelector("span").textContent = display;
         meterButton.title =
-          display + " · " + fmt(used) + " / " + fmt(max) + " tokens";
+          display +
+          " · " +
+          fmt(used) +
+          " / " +
+          fmt(max) +
+          " tokens" +
+          (current && !meta.max && catalogMax
+            ? tr(" (model limit)", "（模型标称上限）")
+            : "");
         meterButton.setAttribute("aria-label", meterButton.title);
         if (!$("usagePage").hidden) stats();
       }
@@ -1932,6 +2318,7 @@
         busy = value;
         for (const key of [
           "refresh",
+          "rename",
           "sessions",
           "scope",
           "provider",
@@ -2079,7 +2466,7 @@
                 ? tr("YOU", "你")
                 : e.role === "error"
                   ? tr("ERROR", "错误")
-                  : tr("Assistant", "助手"),
+                  : speaker(e, head),
             );
             last = { ...e, node: add(article, "section", "") };
           }
@@ -2191,9 +2578,18 @@
           return;
         }
         if (m.catalog) {
+          if (!current) previews.set(m.catalog, m.options);
+          if (
+            !picker.hidden &&
+            browsing === m.catalog &&
+            browsing !== providerId()
+          )
+            renderModels();
+          if (m.preview) return;
           if (!current && m.catalog === $("provider").value) {
             meta = m.options;
             selectors();
+            if (!picker.hidden && browsing === m.catalog) renderModels();
           }
           return;
         }
@@ -2208,10 +2604,7 @@
             controlState();
             updateAction();
             historyList();
-            $("context").textContent = $("context").textContent.replace(
-              /[^·]+$/,
-              " " + m.activity,
-            );
+            heading();
           }
           return;
         }
@@ -2221,6 +2614,7 @@
         }
         if (m.offline) {
           ready = false;
+          syncChip();
           updateAction();
           document.body.classList.add("off");
           $("error").textContent = tr("Reconnecting…", "正在重新连接…");
@@ -2247,6 +2641,10 @@
         ready = true;
         $("error").textContent = "";
         const list = $("sessions");
+        if (current !== m.id || m.reset || m.manual) {
+          closePicker();
+          previews.clear();
+        }
         if (current !== m.id || m.reset) {
           last = null;
           log.replaceChildren();
@@ -2286,16 +2684,8 @@
         log.hidden = !current;
 
         $("brand").textContent = agent?.name || "Paseo";
-        $("brand").title = agent?.name || "Paseo";
-        $("context").textContent = [
-          m.host,
-          m.folder?.split("/").pop(),
-          agent?.provider?.split("/")[0],
-          agent?.status,
-        ]
-          .filter(Boolean)
-          .join("  ·  ");
-        $("context").title = m.folder || "";
+        sessionPath = [m.host, m.folder].filter(Boolean).join(" · ");
+        heading();
         providers = m.providers || [];
         const previous = $("provider").value;
         for (const key of ["provider", "preferred"]) {

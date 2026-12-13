@@ -8,9 +8,9 @@ Connect to the host that runs Paseo. In a trusted workspace check `node -v`, `pa
 
 ## Start a session
 
-Open Paseo in the Activity Bar or run **Paseo: Open in Editor**. Check the host and folder. Press **+**, choose a provider, model and approval mode, then send with Ctrl+Enter or Cmd+Enter. The arrow sends a message. During a turn it becomes a two-bar button that interrupts the task. It does not pause for later resumption. You can draft a follow-up while it runs.
+Open Paseo in the Activity Bar or run **Paseo: Open in Editor**. Hover over the title to check the host and folder. Click the pencil or double-click the session title to rename it in Paseo. Press **+**, choose a provider, model and approval mode, then send with Ctrl+Enter or Cmd+Enter. The arrow sends a message. During a turn it becomes a two-bar button that interrupts the task. It does not pause for later resumption. You can draft a follow-up while it runs.
 
-- **Approvals** Use **?** for the provider description. Changes apply on first send for new sessions and immediately for existing ones. Auto-review in Codex and Auto in Claude or Antigravity follow different provider rules. Antigravity starts with Default when the host default is Full access. Review elevated modes in the confirmation dialog. No global defaults are changed.
+- **Approvals** Hover over the approval icon next to Send for the provider description. Click it to change mode. A shield represents regular review, a bolt automatic review and a warning triangle elevated access. Changes apply on first send for new sessions and immediately for existing ones. Auto-review in Codex and Auto in Claude or Antigravity follow different provider rules. Antigravity starts with Default when the host default is Full access. Review elevated modes in the confirmation dialog. No global defaults are changed.
 - **History** Search non-archived sessions by title, provider or path. All projects includes other folders on this daemon. Follow-ups run in the original folder. Scroll up near the top of the transcript to load earlier pages without losing your place. Scroll up again to retry after an error.
 - **Settings** Choose a multi-root folder, preferred provider, tool visibility and Enter behavior. Open a worktree root for an exact match. New sessions reuse a single matching Paseo workspace or use the chosen directory.
 - **Usage** Click the chart or context indicator. The top section shows the latest reported context occupancy and token metrics. Account limits and reset times appear separately. A dash indicates missing data. Refresh to request updated account reports.
@@ -23,7 +23,7 @@ If Antigravity is missing, run `paseo provider diagnostic antigravity` and `pase
 
 Expand a group or an individual Read or Bash row to inspect reported commands, outputs and errors. A check means completed, a cross means failed, a slash means canceled and a clock means running. Text has a gray lines icon. Long output is truncated in the middle. Collapse tools summarizes all groups. Expand tools opens the details. Check for sensitive output before sharing screenshots.
 
-Select the model and thinking level below the prompt. Idle sessions can switch models within the same provider. Thinking options depend on the model. Auto uses the provider default. Hover over the context ring for token counts or click for usage. A dashed ring means no data yet.
+Click the model next to the paperclip. Hover over or click a provider on the left, search its models and select one on the right. Escape closes the picker. Click the adjacent thinking level to change it. Replies use the reported message model when available, falling back to the session model or provider. Idle sessions can switch models within the same provider. Thinking options depend on the model. Auto uses the provider default. Hover over the context ring for token counts or click for usage. A dashed ring means no data yet.
 
 The microphone opens editor dictation with VS Code speech support. Review the temporary editor and choose Insert into draft before sending. Git changes opens a repository diff through VS Code Git, including your own edits.
 

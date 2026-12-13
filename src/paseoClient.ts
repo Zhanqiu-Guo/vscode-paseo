@@ -97,6 +97,12 @@ export class PaseoClient {
         cwd,
       }));
   }
+  async rename(id: string, title: string) {
+    const name = title.trim();
+    if (!validId(id) || !name || /[\r\n\0]/.test(name))
+      throw Error("Invalid session or title");
+    await this.execute(["agent", "update", id, "--name", name, "--json"]);
+  }
   async send(
     folder: string,
     id: string,
@@ -358,6 +364,7 @@ function environment(setting: string) {
 }
 export type RequestInfo = { id: string; name: string; description: string };
 export type Entry = {
+  model?: string;
   role: string;
   text: string;
   key?: string;
@@ -431,6 +438,11 @@ export function entry(line: string): Entry | undefined {
             role: item.type === "user_message" ? "user" : "assistant",
             text: item.text,
             key: item.messageId,
+            ...(typeof item.model === "string"
+              ? { model: item.model }
+              : typeof item.modelId === "string"
+                ? { model: item.modelId }
+                : {}),
           }
         : undefined;
     case "tool_call":

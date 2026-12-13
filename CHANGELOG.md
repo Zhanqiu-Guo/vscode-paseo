@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 — Preview
+
+- Browse providers and search their models in one two-column picker.
+- Combine attachments, model, thinking, context and approval controls in one toolbar.
+- Rename sessions in Paseo, move host details to the title tooltip and show model names on replies.
+
 ## 0.5.0 — Preview
 
 - Load older messages on upward scroll and keep the transcript anchored.

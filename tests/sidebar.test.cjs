@@ -630,3 +630,17 @@ test("model and thinking changes check session state and provider options", asyn
     ["b", "low", null].map((v) => ["agent", v, { expectedProvider: "codex" }]),
   );
 });
+
+test("rename submits the trimmed display name as one CLI argument", async () => {
+  const calls = [];
+  const client = new PaseoClient(async (args) => {
+    calls.push(args);
+    return "{}";
+  });
+  await client.rename("session-1", "  Review & tests  ");
+  await assert.rejects(client.rename("session-1", "  "));
+  await assert.rejects(client.rename("--other", "name"));
+  assert.deepEqual(calls, [
+    ["agent", "update", "session-1", "--name", "Review & tests", "--json"],
+  ]);
+});
