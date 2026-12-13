@@ -141,6 +141,46 @@ await send({
   ],
 });
 await verify("chat");
+await send({ id: "x", activity: "running" });
+await send({
+  id: "x",
+  stream: [
+    {
+      role: "tool",
+      key: "read",
+      text: "Read",
+      summary: "src/parse.ts",
+      detail: "export function parse(input) { … }",
+      status: "completed",
+    },
+    {
+      role: "tool",
+      key: "bash",
+      text: "Bash",
+      summary: "npm test",
+      detail: "npm test\n1 failing test · empty input\nexit: 1",
+      status: "failed",
+    },
+    {
+      role: "tool",
+      key: "later",
+      text: "Search",
+      summary: "tests/fixtures",
+      detail: "Search interrupted",
+      status: "canceled",
+    },
+  ],
+});
+await p.click(".call[data-status=failed] summary");
+await p.locator(".call").last().scrollIntoViewIfNeeded();
+await verify("tools");
+await p.click("#fold");
+assert.equal(await p.locator("details[open]").count(), 0);
+await p.click("#fold");
+assert.equal(await p.locator("details[open]").count(), 4);
+await p.click("#fold");
+await send({ id: "x", activity: "idle" });
+
 await p.click("#usage");
 await send({
   usage: [

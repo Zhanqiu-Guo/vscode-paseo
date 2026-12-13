@@ -183,20 +183,12 @@
       #requests button {
         margin-right: 6px;
       }
-      #stop {
-        color: var(--error);
-      }
+      .compact .tool,
       .hideTools .tool {
         display: none;
       }
       #send {
         margin-left: auto;
-      }
-      #stop {
-        margin-left: auto;
-      }
-      #stop:not([hidden]) + #send {
-        margin-left: 0;
       }
       #mode {
         max-width: 56%;
@@ -631,7 +623,6 @@
       .hljs-number {
         color: var(--literal);
       }
-      #stop,
       #error {
         color: var(--error);
       }
@@ -658,6 +649,232 @@
           border: 1px solid ButtonText;
         }
       }
+      #start {
+        padding: clamp(8px, 3.5vh, 36px) 2px 16px;
+      }
+      #title {
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.28;
+      }
+      #help {
+        margin: 7px 0 19px;
+      }
+      #suggest {
+        display: grid;
+        gap: 7px;
+      }
+      #suggest button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        white-space: normal;
+        color: var(--fg);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+        border-radius: 9px;
+      }
+      #suggest button:hover {
+        background: var(--soft);
+        border-color: var(--edge);
+      }
+      #suggest svg {
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      #suggest button::after {
+        content: "↗";
+        margin-left: auto;
+        color: var(--muted);
+      }
+      #suggestTitle,
+      #recent {
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: 0.06em;
+      }
+      #suggestTitle {
+        margin-bottom: 8px;
+      }
+      #recentBar {
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+        margin: 22px 0 6px;
+        justify-content: space-between;
+      }
+      #recentBar button {
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .row {
+        position: relative;
+        padding: 10px 6px 10px 25px;
+        line-height: 1.35;
+      }
+      .row:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        position: absolute;
+        left: 7px;
+        top: 16px;
+        background: var(--muted);
+        border-radius: 50%;
+      }
+      .row[data-status="running"]:before {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px var(--soft);
+      }
+      .row[data-status="error"]:before {
+        background: var(--error);
+      }
+      .row span {
+        font-weight: 500;
+      }
+      #send {
+        flex: 0 0 31px;
+        height: 31px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        margin-left: auto;
+      }
+      #send svg {
+        width: 19px;
+        height: 19px;
+        stroke-width: 2.5;
+      }
+      #send[data-action="stop"] svg {
+        stroke-width: 4;
+        stroke-linecap: butt;
+      }
+      #send[data-action="stop"] {
+        outline: 1px solid var(--edge);
+      }
+      #chatBar {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 2px;
+      }
+      #chatBar button {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 3px;
+      }
+      #fold {
+        margin-left: auto;
+      }
+      .tool {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        margin: 8px 0;
+        overflow: hidden;
+      }
+      .tool summary {
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 9px;
+        min-height: 32px;
+      }
+      .tool summary:hover {
+        background: var(--soft);
+      }
+      .tool summary::-webkit-details-marker {
+        display: none;
+      }
+      .tool summary:after {
+        content: "›";
+        margin-left: auto;
+        font-size: 16px;
+        line-height: 1;
+        color: var(--muted);
+      }
+      .tool[open] > summary:after,
+      .call[open] > summary:after {
+        transform: rotate(90deg);
+      }
+      .tool > summary {
+        font-weight: 600;
+        background: var(--surface);
+      }
+      .call {
+        border-top: 1px solid var(--line);
+      }
+      .call summary {
+        font-size: 12px;
+      }
+      .call summary strong {
+        font-weight: 600;
+        max-width: 48%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        flex-shrink: 0;
+      }
+      .call summary small {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 12px var(--vscode-editor-font-family, monospace);
+      }
+      .call pre {
+        font-size: 12px;
+        line-height: 1.55;
+        margin: 0 6px 6px;
+        white-space: pre-wrap;
+        max-height: 18rem;
+        overflow: auto;
+        word-break: break-word;
+        user-select: text;
+      }
+      .state {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        vertical-align: middle;
+        flex: none;
+      }
+      .state svg {
+        width: 15px;
+        height: 15px;
+        stroke-width: 2.2;
+      }
+      .state[data-state="completed"] {
+        color: #12633c;
+      }
+      body.vscode-dark .state[data-state="completed"],
+      body.vscode-high-contrast:not(.vscode-high-contrast-light)
+        .state[data-state="completed"] {
+        color: #6ed9a4;
+      }
+      .state[data-state="failed"] {
+        color: var(--error);
+      }
+      .state[data-state="running"] {
+        color: var(--accent);
+      }
+      article > strong {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      article.assistant > strong {
+        color: var(--muted);
+      }
+      article.error > strong {
+        color: var(--error);
+      }
+      .tool > summary small {
+        font-weight: 400;
+      }
     </style>
   </head>
   <body class="off">
@@ -671,11 +888,18 @@
     <section id="start">
       <h2 id="title"></h2>
       <p id="help"></p>
+      <h3 id="suggestTitle"></h3>
       <section id="suggest"></section>
-      <h3 id="recent"></h3>
+      <div id="recentBar">
+        <h3 id="recent"></h3>
+        <button id="allHistory"></button>
+      </div>
       <section id="recents"></section>
     </section>
-    <button hidden id="historyButton"></button>
+    <div id="chatBar" hidden>
+      <button hidden id="historyButton"></button
+      ><button id="fold" hidden></button>
+    </div>
     <main id="messages" tabindex="0" hidden></main>
     <aside id="requests" hidden></aside>
     <small id="error" role="alert"></small>
@@ -690,7 +914,7 @@
         <button id="pick"></button
         ><select id="provider" aria-label="Provider"></select
         ><select id="model" aria-label="Model"></select
-        ><button id="stop" hidden></button><button id="send" disabled></button>
+        ><button id="send" disabled></button>
       </div>
     </section>
     <footer>
@@ -745,7 +969,7 @@
       );
       $("text").placeholder = tr("Ask about your project…", "输入任务或追问…");
       $("all").textContent = tr("All projects", "所有项目");
-      $("send").textContent = tr("Send", "发送");
+
       $("refresh").textContent = tr("Refresh", "刷新");
       let current = "",
         ready = false,
@@ -754,7 +978,7 @@
         sentText = "",
         last = null;
       const log = $("messages");
-      $("stop").textContent = tr("Stop", "停止");
+
       const prefs = api.getState?.() || {};
       let rows = [],
         providers = [],
@@ -791,6 +1015,9 @@
         "Drop a file here or start with a task.",
         "拖入项目文件，或从下方任务开始。",
       );
+      $("suggestTitle").textContent = tr("Suggestions", "建议");
+      $("allHistory").textContent = tr("All history", "全部历史");
+      $("allHistory").onclick = () => $("history").click();
       $("recent").textContent = tr("Recent sessions", "最近会话");
       $("search").placeholder = tr(
         "Search title, provider or folder",
@@ -849,12 +1076,141 @@
           catalog();
         }
       };
+      const states = {
+        completed: [tr("Completed", "已完成"), "M4 12l5 5L20 6"],
+        failed: [tr("Failed", "失败"), "M6 6l12 12M6 18L18 6"],
+        canceled: [
+          tr("Canceled", "已取消"),
+          "M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M6.5 17.5l11-11",
+        ],
+        running: [
+          tr("Running", "运行中"),
+          "M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 7v5l3 2",
+        ],
+        text: [tr("Text output", "文本输出"), "M4 6h16M4 12h16M4 18h10"],
+        unknown: [tr("Unknown", "未知"), "M5 12h14"],
+      };
+      function stateIcon(node, state) {
+        const [label, path] = states[state] || states.unknown;
+        node.dataset.state = state;
+        node.className = "state";
+        node.title = label;
+        node.setAttribute("role", "img");
+        node.setAttribute("aria-label", label);
+        node.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+          path +
+          '"/></svg>';
+      }
+      const calls = new Map();
+      let compact = false;
+      function foldLabel() {
+        $("fold").hidden = !prefs.showTools || !log.querySelector(".tool");
+        log.classList.toggle("compact", compact);
+        const count = log.querySelectorAll(".call").length;
+        const failed = log.querySelectorAll(".call[data-status=failed]").length;
+        $("fold").textContent = compact
+          ? tr("Expand tools", "展开所有工具") +
+            " · " +
+            count +
+            (failed ? " · " + failed + tr(" failed", " 失败") : "")
+          : tr("Collapse tools", "折叠所有工具");
+      }
+      $("fold").onclick = () => {
+        compact = !compact;
+        for (const d of log.querySelectorAll("details")) d.open = !compact;
+        foldLabel();
+      };
+      function resetTools() {
+        compact = false;
+        calls.clear();
+        foldLabel();
+      }
+      function drawTool(e) {
+        let row = e.key ? calls.get(e.key) : null;
+        if (!row?.isConnected) {
+          let group = log.lastElementChild;
+          if (!group?.classList.contains("tool")) {
+            group = add(log, "details", "");
+            group.className = "tool";
+            group.open = !compact;
+            const head = add(group, "summary", "");
+            add(head, "span", "");
+            add(head, "span", "");
+            add(head, "small", "");
+          }
+          row = add(group, "details", "");
+          row.className = "call";
+          const summary = add(row, "summary", "");
+          add(summary, "span", "");
+          add(summary, "strong", "");
+          add(summary, "small", "");
+          add(row, "pre", "");
+          if (e.key) calls.set(e.key, row);
+        }
+        row.dataset.status = e.status || "unknown";
+        const [icon, name, description] = row.firstChild.children;
+        stateIcon(icon, row.dataset.status);
+        name.textContent = e.text;
+        description.textContent = e.summary || icon.title;
+        row.firstChild.title = [e.text, icon.title, e.summary]
+          .filter(Boolean)
+          .join(" · ");
+        row.lastChild.textContent =
+          icon.title +
+          "\n" +
+          (e.detail || tr("No details reported", "未提供详情"));
+        const group = row.parentElement;
+        const items = Array.from(group.querySelectorAll(".call"));
+        const values = items.map((i) => i.dataset.status);
+        const overall =
+          ["failed", "running", "canceled", "unknown", "completed"].find((s) =>
+            values.includes(s),
+          ) || "unknown";
+        const [mark, title, counts] = group.firstChild.children;
+        stateIcon(mark, overall);
+        title.textContent = tr(
+          items.length + (items.length === 1 ? " tool call" : " tool calls"),
+          items.length + " 次工具调用",
+        );
+        counts.textContent =
+          values.filter((v) => v === "completed").length +
+          "/" +
+          items.length +
+          " " +
+          states.completed[0];
+      }
+      function updateAction() {
+        const stop = !!current && active?.status === "running";
+        const button = $("send");
+        const label = stop
+          ? tr("Stop current turn (interrupt)", "停止当前任务（中断）")
+          : tr("Send", "发送");
+        const action = stop ? "stop" : "send";
+        if (button.dataset.action !== action) {
+          button.dataset.action = action;
+          button.innerHTML =
+            '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+            (stop ? "M8 5v14M16 5v14" : "M12 20V4M5 11l7-7 7 7") +
+            '"/></svg>';
+          button.title = label;
+          button.setAttribute("aria-label", label);
+        }
+        button.disabled =
+          busy ||
+          !ready ||
+          (!stop &&
+            (!$("text").value.trim() || (!current && !$("mode").value)));
+      }
+      $("text").oninput = updateAction;
+
       for (const k of ["enter", "showTools"]) {
         $(k).checked = prefs[k] ?? k === "showTools";
         const change = () => {
           prefs[k] = $(k).checked;
           save();
           log.classList.toggle("hideTools", !prefs.showTools);
+          foldLabel();
         };
         $(k).onchange = change;
         change();
@@ -885,6 +1241,7 @@
           for (const a of items) {
             const b = add(box, "button", "");
             b.className = "row";
+            b.dataset.status = a.status;
             b.onclick = () => choose(a.id);
             add(b, "span", a.name);
             add(
@@ -907,9 +1264,19 @@
         tr("Explain this project", "介绍这个项目"),
         tr("Review my changes", "审查当前修改"),
       ]) {
-        const b = add($("suggest"), "button", "↗  " + label);
+        const b = add($("suggest"), "button", "");
+        const path =
+          $("suggest").children.length === 1
+            ? "M3 5h7l2 3h9v12H3Z"
+            : "M6 3h12v18H6ZM9 8h6M9 12h6M9 16h3";
+        b.innerHTML =
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+          path +
+          '"/></svg>';
+        add(b, "span", label);
         b.onclick = () => {
           $("text").value = label;
+          updateAction();
           $("text").focus();
         };
       }
@@ -963,7 +1330,7 @@
         mode.title =
           tr("Approval · ", "审批 · ") +
           (modes.find((x) => x.id === mode.value)?.description || mode.value);
-        $("send").disabled = busy || !ready || (!current && !mode.value);
+        updateAction();
         $("modeInfo").textContent =
           !current && !mode.value
             ? tr(
@@ -1122,7 +1489,6 @@
           "sessions",
           "scope",
           "provider",
-          "stop",
           "mode",
           "model",
           "folders",
@@ -1130,12 +1496,16 @@
           "historyButton",
         ])
           $(key).disabled = value;
-        $("send").disabled = value || !ready || (!current && !$("mode").value);
+        updateAction();
       }
       function request(type, request) {
         if (
           busy ||
-          (type === "send" && (!$("text").value.trim() || $("send").disabled))
+          (type === "stop" && active?.status !== "running") ||
+          (type === "send" &&
+            (active?.status === "running" ||
+              !$("text").value.trim() ||
+              $("send").disabled))
         )
           return;
         lock(true);
@@ -1159,15 +1529,16 @@
       $("scope").onchange = () => request("scope");
       $("refresh").onclick = () => request("refresh");
       $("sessions").onchange = () => request("select");
-      $("send").onclick = () => request("send");
-      $("stop").onclick = () => request("stop");
+      $("send").onclick = () => request($("send").dataset.action);
       $("text").onkeydown = (e) => {
         if (
           !e.isComposing &&
           (e.ctrlKey || e.metaKey || (prefs.enter && !e.shiftKey)) &&
           e.key === "Enter"
-        )
+        ) {
+          e.preventDefault();
           request("send");
+        }
       };
       function add(parent, tag, text) {
         const el = document.createElement(tag);
@@ -1178,7 +1549,14 @@
       function draw(entries) {
         const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
         const changed = new Set();
+        let toolsChanged = false;
         for (const e of entries) {
+          if (e.role === "tool") {
+            toolsChanged = true;
+            drawTool(e);
+            last = null;
+            continue;
+          }
           if (
             e.role === "assistant" &&
             last?.role === e.role &&
@@ -1189,21 +1567,33 @@
           } else {
             const article = add(log, "article", "");
             article.className = e.role;
-            if (e.role !== "tool")
-              add(
-                article,
-                "strong",
-                e.role === "user"
-                  ? tr("YOU", "你")
-                  : e.role === "error"
-                    ? tr("ERROR", "错误")
-                    : tr("ASSISTANT", "助手"),
+            const head = add(article, "strong", "");
+            if (e.role !== "user")
+              stateIcon(
+                add(head, "span", ""),
+                e.role === "error" ? "failed" : "text",
               );
+            add(
+              head,
+              "span",
+              e.role === "user"
+                ? tr("YOU", "你")
+                : e.role === "error"
+                  ? tr("ERROR", "错误")
+                  : tr("ASSISTANT", "助手"),
+            );
             last = { ...e, node: add(article, "section", "") };
           }
           changed.add(last);
-          while (log.children.length > Math.max(160, activeTail))
-            log.firstChild.remove();
+        }
+        while (log.children.length > Math.max(160, activeTail)) {
+          toolsChanged = true;
+          log.firstChild.remove();
+        }
+        if (toolsChanged) {
+          for (const [key, row] of calls)
+            if (!row.isConnected) calls.delete(key);
+          foldLabel();
         }
         for (const item of changed) {
           if (item.role !== "assistant") {
@@ -1269,6 +1659,7 @@
             t.selectionEnd,
             "end",
           );
+          updateAction();
           t.focus();
           return;
         }
@@ -1284,11 +1675,25 @@
           drafts.delete(current);
           return;
         }
+        if (m.activity) {
+          if (current === m.id && active) {
+            active.status = m.activity;
+            updateAction();
+            historyList();
+            $("context").textContent = $("context").textContent.replace(
+              /[^·]+$/,
+              " " + m.activity,
+            );
+          }
+          return;
+        }
         if (m.stream) {
           if (m.id === current) draw(m.stream);
           return;
         }
         if (m.offline) {
+          ready = false;
+          updateAction();
           document.body.classList.add("off");
           $("error").textContent = tr("Reconnecting…", "正在重新连接…");
           return;
@@ -1304,6 +1709,7 @@
         }
         if (m.error) {
           ready = false;
+          updateAction();
           document.body.classList.add("off");
           $("error").textContent = m.error;
           if (m.manual !== false) lock(false);
@@ -1316,6 +1722,7 @@
         if (current !== m.id || m.reset) {
           last = null;
           log.replaceChildren();
+          resetTools();
         }
         if (current !== m.id) {
           drafts.set(current, $("text").value);
@@ -1341,7 +1748,7 @@
         );
         $("folders").value = m.working || m.folder;
         $("provider").hidden = !!current;
-        $("stop").hidden = !current;
+        $("chatBar").hidden = !current;
         $("model").hidden = !!current;
         $("start").hidden = !!current;
         log.hidden = !current;

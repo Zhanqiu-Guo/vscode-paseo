@@ -8,7 +8,7 @@
 
 [完整使用指南](docs/guide.zh-CN.md) · 安装与升级、历史、审批、文件引用、用量和排错。以下截图使用模拟数据。
 
-![Paseo sidebar](docs/images/start-dark.png) ![Chat](docs/images/chat-light.png) ![Usage](docs/images/usage-dark.png)
+![Paseo sidebar](docs/images/start-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## 快速开始
 
@@ -17,13 +17,13 @@
 3. 从 Releases 下载 VSIX。在命令面板运行 **Extensions: Install from VSIX…**，选择安装包。使用远程窗口时，确认扩展已安装在 SSH 主机上。
 4. 在活动栏打开 **Paseo**，确认工作目录，选择助手并按 Ctrl+Enter 或 Cmd+Enter 发送。例如「请介绍测试目录的结构，不要改文件」。
 
-新对话使用当前窗口的第一个文件夹。勾选「所有项目」可查看同一服务中其他目录的会话。追问会在原会话的目录中排队执行。点击「刷新」可发现其他窗口新建的会话。
+新对话使用当前窗口的第一个文件夹。勾选「所有项目」可查看同一服务中其他目录的会话。等任务结束后可在原会话目录中追问。点击「刷新」可发现其他窗口新建的会话。
 
 ## 兼容性与限制
 
 - 已在 Linux 上连接 Paseo CLI 0.21.2。Windows 可以通过 Remote SSH 连接 Linux。尚未验证 Windows 原生 CLI 和 macOS。
 - 找不到程序时，在本地或远程用户设置中把 `paseoSidebar.executable` 设为可信程序的绝对路径。确认扩展宿主可找到 Node，并在同一账号运行 `paseo ls --global`。
-- 选中会话后加载最近 80 条记录，侧边栏可见时继续接收实时事件。Markdown 和代码高亮在本地渲染，禁用内嵌 HTML 和外部图片。点击「停止」可中断选中会话。权限请求需逐条确认，摘要信息不足时请先在 Paseo 中核对操作内容。超时后请先检查任务状态，避免重复发送。
+- 选中会话后加载最近 80 条记录，侧边栏可见时继续接收实时事件。Markdown 和代码高亮在本地渲染，禁用内嵌 HTML 和外部图片。运行时点击双竖线可中断任务。权限请求需逐条确认，摘要信息不足时请先在 Paseo 中核对操作内容。超时后请先检查任务状态，避免重复发送。
 - 集群作业到期可能导致服务停止。切换节点后请重新检查服务。
 
 ## 隐私与权限

@@ -84,7 +84,10 @@ for (const language of ["en", "zh"])
         );
       assert.equal(calls[0].type, "refresh");
       reply("");
-      assert.equal(el("send").textContent, language === "zh" ? "发送" : "Send");
+      assert.equal(
+        el("send").getAttribute("aria-label"),
+        language === "zh" ? "发送" : "Send",
+      );
       el("text").value = "draft";
       el("sessions").value = "abc";
       el("sessions").onchange();
@@ -92,6 +95,7 @@ for (const language of ["en", "zh"])
       assert.equal(el("text").value, "");
       assert.equal(w.document.querySelector("img"), null);
       el("text").value = "hello";
+      el("text").oninput();
       el("send").click();
       assert.equal(calls.at(-1).id, "abc");
       reply("");
@@ -424,5 +428,119 @@ test("history, mode defaults, account and context display, file and line referen
     ],
   });
   assert.match(el("stats").textContent, /Weekly.*0%/);
+  w.close();
+});
+test("one composer action follows the selected agent, preserves a draft and never stops on Enter", () => {
+  const sent = [];
+  const { window: w } = new JSDOM(
+    require("fs").readFileSync("webview/panel.html", "utf8"),
+    {
+      runScripts: "dangerously",
+      beforeParse(w) {
+        w.acquireVsCodeApi = () => ({ postMessage: (m) => sent.push(m) });
+      },
+    },
+  );
+  const el = (id) => w.document.getElementById(id);
+  const receive = (data) =>
+    w.dispatchEvent(new w.MessageEvent("message", { data }));
+  const state = (status) =>
+    receive({ agents: [{ id: "a", status, name: "Demo" }], id: "a", folder });
+  state("idle");
+  assert.equal(el("stop"), null);
+  const button = el("send");
+  assert.equal(button.dataset.action, "send");
+  assert.ok(button.disabled);
+  el("text").value = "follow up";
+  el("text").oninput();
+  assert.ok(!button.disabled);
+  receive({ id: "other", activity: "running" });
+  assert.equal(button.dataset.action, "send");
+  receive({ id: "a", activity: "running" });
+  assert.equal(button.dataset.action, "stop");
+  const count = sent.length;
+  el("text").dispatchEvent(
+    new w.KeyboardEvent("keydown", { key: "Enter", ctrlKey: true }),
+  );
+  assert.equal(sent.length, count);
+  button.click();
+  assert.equal(sent.at(-1).type, "stop");
+  assert.equal(sent.at(-1).text, "");
+  state("idle");
+  assert.equal(button.dataset.action, "send");
+  assert.equal(el("text").value, "follow up");
+  button.click();
+  assert.equal(sent.at(-1).type, "send");
+  w.close();
+});
+test("timeline tool groups merge updates, preserve expanded rows and escape output", () => {
+  const { entry } = require("../out/paseoClient");
+  const { window: w } = new JSDOM(
+    require("fs").readFileSync("webview/panel.html", "utf8"),
+    {
+      runScripts: "dangerously",
+      beforeParse(w) {
+        w.acquireVsCodeApi = () => ({ postMessage() {} });
+      },
+    },
+  );
+  const receive = (data) =>
+    w.dispatchEvent(new w.MessageEvent("message", { data }));
+  const emit = (...items) =>
+    receive({ id: "a", stream: items.map((i) => entry(JSON.stringify(i))) });
+  const doc = w.document;
+  receive({
+    id: "a",
+    agents: [{ id: "a", name: "Demo", status: "running" }],
+    folder,
+  });
+  const read = {
+    type: "tool_call",
+    name: "Read",
+    callId: "1",
+    detail: { type: "read", filePath: "app.ts", content: "<img src=x>" },
+    status: "running",
+  };
+  emit(read);
+  const row = doc.querySelector(".call");
+  row.open = true;
+  emit(
+    { ...read, status: "completed" },
+    {
+      type: "tool_call",
+      callId: "2",
+      name: "Bash",
+      status: "failed",
+      detail: {
+        type: "shell",
+        command: "npm test",
+        output: "1 failed",
+        exitCode: 1,
+      },
+      error: "Test failed",
+    },
+    { ...read, callId: "3", status: "canceled" },
+  );
+  assert.equal(doc.querySelectorAll(".call").length, 3);
+  assert.equal(doc.querySelectorAll(".tool").length, 1);
+  assert.equal(row.open, true);
+  assert.equal(row.dataset.status, "completed");
+  assert.equal(doc.querySelector("img"), null);
+  assert.match(
+    doc.querySelector(".call[data-status=failed] pre").textContent,
+    /1 failed/,
+  );
+  assert.equal(doc.querySelectorAll(".state[data-state=canceled]").length, 1);
+  const fold = doc.getElementById("fold");
+  fold.click();
+  assert.equal(doc.querySelectorAll("details[open]").length, 0);
+  fold.click();
+  assert.equal(doc.querySelectorAll("details[open]").length, 4);
+  emit({ type: "user_message", text: "continue" }, { ...read, callId: "4" });
+  assert.equal(doc.querySelectorAll(".tool").length, 2);
+  assert.ok(
+    entry(JSON.stringify({ ...read, detail: { output: "a".repeat(50000) } }))
+      .detail.length < 33000,
+  );
   w.close();
 });

@@ -6,12 +6,12 @@
 
 1. 打开受信任的 VS Code 工作区。使用 Remote SSH 时，先连到运行 Paseo 的主机。集群用户请确认登录节点与计算节点的区别。
 2. 在该窗口的集成终端检查 `node -v`、`paseo status`、`paseo provider ls`。推荐 Node 22.22 或更新版本和通过 npm 安装的 `@getpaseo/cli`。仅在已经配置过但未运行时执行 `paseo start`。
-3. [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases)，按 Ctrl+Shift+P 执行 **Extensions: Install from VSIX…**。如果文件在远程主机，也可以在该主机的 VS Code 终端执行 `code --install-extension /path/to/vscode-paseo-0.3.0.vsix`。确认扩展装在 SSH 主机上。
+3. [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases)，按 Ctrl+Shift+P 执行 **Extensions: Install from VSIX…**。如果文件在远程主机，也可以在该主机的 VS Code 终端执行 `code --install-extension /path/to/vscode-paseo-0.4.0.vsix`。确认扩展装在 SSH 主机上。
 4. 0.2.0 可直接升级。若早期原型也在运行，请在扩展面板禁用 `local-tools.paseo-sidebar`，保留 `zhanqiu-guo.vscode-paseo`。保存草稿后执行 **Developer: Reload Window**。点击活动栏的 Paseo 图标，或运行 **Paseo: Open in Editor**。
 
 ## 第一次对话
 
-核对顶部主机名和目录，悬停可查看路径。右上角加号新建对话。先选择助手和模型，再看底部的审批方式。可输入「请介绍这个项目的测试入口，不要修改文件」，用 Ctrl+Enter 或 Cmd+Enter 发送。运行中发送的追问会排队。停止按钮只中断所选会话。
+核对顶部主机名和目录，悬停可查看路径。右上角加号新建对话。先选择助手和模型，再看底部的审批方式。可输入「请介绍这个项目的测试入口，不要修改文件」，用 Ctrl+Enter 或 Cmd+Enter 发送。空闲时上箭头发送消息，输入为空时禁用。运行时同一按钮变成双竖线，点击会中断当前任务，不能断点续跑。运行中可写草稿，完成后再发送。
 
 菜单来自当前主机上已启用且可用的助手。安装桌面版或 VS Code 扩展并不代表远程 CLI 已就绪。缺少 Antigravity 时，在同一台主机执行 `paseo provider diagnostic antigravity` 和 `paseo provider models antigravity`，核对登录状态与 PATH，再点击刷新。无需把诊断中的账号信息发出来。
 
@@ -32,3 +32,13 @@
 ## 排错
 
 若模式不可用，请检查 Node 版本和 npm 安装的 Paseo CLI 是否带有 SDK。高级功能读取本机 Unix 套接字或回环地址；密码保护的 TCP 服务及自定义 CLI 包装脚本可能无法获取完整元数据。需要时在远端用户设置配置 `paseoSidebar.executable`。会话使用 CLI 进程参数传递提示词，共享系统中请勿输入凭据。插件按 VS Code 的浅色、深色和两种高对比度主题切换配色。
+
+
+## 阅读工具记录
+
+点击工具组标题展开或收起相邻调用。点击 Read、Bash 等单行可查看助手提供的路径、命令、输出、退出码和错误。绿勾表示完成，红叉表示失败，灰色斜杠表示取消，时钟表示运行中，灰色横线表示文本。长输出只显示开头和结尾。点击「折叠所有工具」把当前记录汇总为一个计数，再点「展开所有工具」即可展开全部详情。分享截图前检查输出是否含敏感信息。
+
+## 连接与功能范围
+
+- 新会话可选择模型。已有会话可以切换审批模式，暂不能在插件内原地换模型。
+- Remote SSH 在远程主机上运行扩展。另一台已经配对的 Paseo 客户端可以访问同一服务。插件没有手机配对、中继配置或跨主机管理界面。手机连接见 [Paseo 官方连接指南](https://paseo.sh/docs/connectivity)。配对链接和二维码请勿公开。

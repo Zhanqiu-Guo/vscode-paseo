@@ -8,7 +8,7 @@ This is an independent, unofficial extension. Paseo and the model providers are 
 
 [User guide](docs/guide.md) · Installation, history, approval modes, references and usage. Screenshots use sample data.
 
-![Paseo sidebar](docs/images/start-dark.png) ![Chat](docs/images/chat-light.png) ![Usage](docs/images/usage-dark.png)
+![Paseo sidebar](docs/images/start-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## Try the alpha
 
@@ -17,13 +17,13 @@ This is an independent, unofficial extension. Paseo and the model providers are 
 3. Download the VSIX from Releases. Run **Extensions: Install from VSIX…** and select the file. In a remote window, confirm the extension is installed under **SSH**.
 4. Choose **Paseo** in the Activity Bar. Check the displayed directory, choose a provider and send a prompt with Ctrl+Enter or Cmd+Enter. For example, try “Summarize the test layout without changing files.”
 
-The first folder in a multi-root window is the starting directory. **All projects** also lists sessions in other folders on this daemon. A follow-up uses the selected session’s own directory and queues behind ongoing work. Refresh to discover sessions created elsewhere.
+The first folder in a multi-root window is the starting directory. **All projects** also lists sessions in other folders on this daemon. A follow-up uses the selected session’s own directory once the current task ends. Refresh to discover sessions created elsewhere.
 
 ## Compatibility and troubleshooting
 
 - Tested against Paseo CLI 0.21.2 on a Linux extension host. A Windows desktop can connect to a Linux host over Remote SSH. Native Windows CLI shims and macOS have not been verified.
 - If the CLI cannot start, set `paseoSidebar.executable` in local or remote user settings to an absolute executable path. Ensure Node is available to the extension host. Check `paseo ls --global` on the same host and account.
-- The sidebar loads 80 recent timeline entries and follows new events while visible. Markdown and code highlighting run locally. Inline HTML and external images are disabled. Use **Stop** to interrupt the selected session. Review individual requests in the confirmation dialog. If the summary lacks context, inspect the operation in Paseo before deciding. If a request times out, inspect the session before resending.
+- The sidebar loads 80 recent timeline entries and follows new events while visible. Markdown and code highlighting run locally. Inline HTML and external images are disabled. The up arrow changes to a two-bar interrupt button during a task. Review individual requests in the confirmation dialog. If the summary lacks context, inspect the operation in Paseo before deciding. If a request times out, inspect the session before resending.
 - An expired cluster allocation may stop the daemon. Reconnect to the new compute node and check the daemon there.
 
 ## Privacy and permissions

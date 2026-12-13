@@ -100,7 +100,39 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
     const post = (m: object) => {
       if (!disposed) void web.postMessage(m);
     };
+    let statusTimer: NodeJS.Timeout | undefined;
+    // Cheap status-only refreshes between full metadata refreshes.
+    function checkStatus(target: string, setting: string, delay: number) {
+      if (statusTimer || !view.visible || disposed) return;
+      const stream = watch;
+      statusTimer = setTimeout(async () => {
+        let running = false;
+        if (!stream || stream !== watch || id !== target || disposed) return;
+        try {
+          const rows = await new PaseoClient(runner(setting)).list(root, true);
+          if (stream !== watch || id !== target || disposed) return;
+          const next = rows.find((a) => a.id === target);
+          const old = agents.find((a) => a.id === target);
+          if (!next || !old) return;
+          if (next.status !== old.status) {
+            old.status = next.status;
+            post({ id: target, activity: next.status });
+            if (next.status !== "running") later(300);
+          }
+          running = next.status === "running";
+        } catch {
+          /* Regular refresh handles connection failures. */
+        } finally {
+          if (stream === watch) {
+            statusTimer = undefined;
+            if (running) checkStatus(target, setting, 1500);
+          }
+        }
+      }, delay);
+    }
     function disconnect() {
+      clearTimeout(statusTimer);
+      statusTimer = undefined;
       watch?.();
       watch = undefined;
       clearTimeout(flush);
@@ -129,8 +161,10 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           if (!flush)
             flush = setTimeout(() => {
               flush = undefined;
-              if (target === id && entries.length)
+              if (target === id && entries.length) {
                 post({ stream: entries, id });
+                checkStatus(target, setting, 650);
+              }
               entries = [];
               if (needsReview) {
                 needsReview = false;
@@ -243,7 +277,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
             );
             if (!disposed) await client.mode(id, m.mode!);
           } else if (m.type === "stop") {
-            await client.stop(id);
+            if (selected?.status === "running") await client.stop(id);
           } else {
             const request = permissions.find((r) => r.id === m.request);
             if (!request) throw Error("Request expired.");
@@ -313,6 +347,13 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         if (isSidebar) for (const path of owner.waiting.splice(0)) insert(path);
         if (reset) connect(setting);
         if (!id) retry = 2000;
+        if (
+          id &&
+          (selected?.status === "running" ||
+            m.type === "send" ||
+            m.type === "stop")
+        )
+          checkStatus(id, setting, 400);
         if (id) later(20000);
         else if (!providers.length) later(5000);
       } catch (e) {

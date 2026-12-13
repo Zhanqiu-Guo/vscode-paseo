@@ -305,7 +305,69 @@ function environment(setting: string) {
   return { file, home, env: { ...process.env, PATH: path, NO_COLOR: "1" } };
 }
 export type RequestInfo = { id: string; name: string; description: string };
-export type Entry = { role: string; text: string; key?: string };
+export type Entry = {
+  role: string;
+  text: string;
+  key?: string;
+  status?: string;
+  summary?: string;
+  detail?: string;
+};
+function display(value: unknown) {
+  if (value == null) return "";
+  return typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+// Only send public timeline fields to the webview. Never render metadata or raw HTML.
+function toolEntry(item: any): Entry {
+  const d = item.detail || {};
+  const summary = display(
+    d.command ??
+      d.filePath ??
+      d.query ??
+      d.url ??
+      d.label ??
+      d.description ??
+      "",
+  )
+    .split("\n")[0]
+    .slice(0, 180);
+  const chunks = [
+    d.command,
+    d.cwd && "cwd: " + d.cwd,
+    d.filePath,
+    d.query,
+    d.url,
+    d.unifiedDiff,
+    !d.unifiedDiff ? d.oldString : null,
+    !d.unifiedDiff ? d.newString : null,
+    d.content,
+    d.output,
+    d.result,
+    d.text,
+    d.log,
+    d.filePaths,
+    d.input,
+    d.exitCode != null ? "exit: " + d.exitCode : null,
+    item.error,
+  ]
+    .map(display)
+    .filter(Boolean);
+  const detail = chunks.length ? chunks.join("\n") : display(item.detail);
+  const status = item.status === "cancelled" ? "canceled" : item.status;
+  return {
+    role: "tool",
+    key: item.callId,
+    text: String(item.name || item.toolName || d.type || "Tool"),
+    status: ["completed", "running", "failed", "canceled"].includes(status)
+      ? status
+      : "unknown",
+    summary,
+    detail:
+      detail.length > 32768
+        ? detail.slice(0, 16384) + "\n… [truncated] …\n" + detail.slice(-16384)
+        : detail,
+  };
+}
 export function entry(line: string): Entry | undefined {
   const item = json(line);
   if (!item) return;
@@ -320,13 +382,7 @@ export function entry(line: string): Entry | undefined {
           }
         : undefined;
     case "tool_call":
-      return {
-        role: "tool",
-        text: [item.name || item.toolName || "Tool", item.status]
-          .filter(Boolean)
-          .join(" · "),
-        key: item.callId,
-      };
+      return toolEntry(item);
     case "error":
       return {
         role: "error",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — Preview
+
+- Use one composer button that switches between send and interrupt as the selected session runs.
+- Separate suggestions from recent sessions and add a direct history shortcut.
+- Group consecutive tool calls, expand their details and collapse activity across the timeline. Distinguish outcomes with labeled icons.
+
 ## 0.3.0 — Preview
 
 - Discover available providers including Antigravity, select models and change native approval modes.
