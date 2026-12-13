@@ -8,6 +8,8 @@ This is an independent, unofficial extension. Paseo and the model providers are 
 
 [User guide](docs/guide.md) · Installation, history, approval modes, references and usage. Screenshots use sample data.
 
+Choose a model and thinking level below the prompt, including in idle sessions. Hover over the context ring for token counts or click for usage. Open Workspace tools in Settings for Git diffs, mobile pairing, host registration and schedules.
+
 ![Paseo sidebar](docs/images/start-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## Try the alpha
@@ -23,7 +25,7 @@ The first folder in a multi-root window is the starting directory. **All project
 
 - Tested against Paseo CLI 0.21.2 on a Linux extension host. A Windows desktop can connect to a Linux host over Remote SSH. Native Windows CLI shims and macOS have not been verified.
 - If the CLI cannot start, set `paseoSidebar.executable` in local or remote user settings to an absolute executable path. Ensure Node is available to the extension host. Check `paseo ls --global` on the same host and account.
-- The sidebar loads 80 recent timeline entries and follows new events while visible. Markdown and code highlighting run locally. Inline HTML and external images are disabled. The up arrow changes to a two-bar interrupt button during a task. Review individual requests in the confirmation dialog. If the summary lacks context, inspect the operation in Paseo before deciding. If a request times out, inspect the session before resending.
+- The sidebar loads 80 recent timeline entries, loads earlier pages as you scroll up and follows new events while visible. Markdown and code highlighting run locally. Inline HTML and external images are disabled. The up arrow changes to a two-bar interrupt button during a task. Review individual requests in the confirmation dialog. If the summary lacks context, inspect the operation in Paseo before deciding. If a request times out, inspect the session before resending.
 - An expired cluster allocation may stop the daemon. Reconnect to the new compute node and check the daemon there.
 
 ## Privacy and permissions

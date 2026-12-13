@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Preview
+
+- Load older messages on upward scroll and keep the transcript anchored.
+- Refresh the sidebar layout, code blocks and composer. Add a compact context ring and model and thinking controls for idle sessions.
+- Add Git diff review, editor dictation, mobile pairing, host registration and schedule management.
+
 ## 0.4.1 — Preview
 
 - Restore compact, wrapping suggestion links while keeping the recent sessions divider.

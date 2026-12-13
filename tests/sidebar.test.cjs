@@ -544,3 +544,89 @@ test("timeline tool groups merge updates, preserve expanded rows and escape outp
   );
   w.close();
 });
+
+test("history joins overlapping pages once and stops at the start", async () => {
+  const { History } = require("../out/history");
+  const history = new History();
+  const items = Array.from({ length: 8 }, (_, i) => ({
+    role: "user",
+    text: String(i),
+  }));
+  items.slice(3, 6).forEach((x) => history.observe(x));
+  const seen = [];
+  const fetch = async (c) => {
+    seen.push(c);
+    if (!c) return { items: items.slice(4), cursor: "four" };
+    if (c === "four") return { items: items.slice(1, 4), cursor: "one" };
+    return { items: items.slice(0, 1), cursor: null };
+  };
+  const page = history.older(fetch);
+  assert.equal(await history.older(fetch), undefined);
+  assert.deepEqual(await page, { older: items.slice(1, 3), more: true });
+  assert.deepEqual(await history.older(fetch), {
+    older: items.slice(0, 1),
+    more: false,
+  });
+  assert.deepEqual(await history.older(fetch), { older: [], more: false });
+  assert.deepEqual(seen, [undefined, "four", "one"]);
+});
+test("history retries from the same cursor after a stale response", async () => {
+  const { History } = require("../out/history");
+  const h = new History(),
+    a = { role: "user", text: "a" };
+  h.observe(a);
+  await h.older(async () => ({
+    items: [{ ...a, text: "earlier" }, a],
+    cursor: "x",
+  }));
+  await assert.rejects(
+    h.older(async (cursor) => ({ items: [], cursor })),
+    /Stale/,
+  );
+  await h.older(async (cursor) => {
+    assert.equal(cursor, "x");
+    return { items: [], cursor: null };
+  });
+});
+test("model and thinking changes check session state and provider options", async () => {
+  const { choices, changeAgent } = require("../out/modelControls");
+  const events = [];
+  const driver = {
+    setAgentModel: (...a) => events.push(a),
+    setAgentThinkingOption: (...a) => events.push(a),
+  };
+  const models = choices([
+    { id: "a", thinkingOptions: [{ id: "low" }] },
+    { id: "b" },
+    { id: "c", isSelectable: false },
+  ]);
+  const current = {
+    id: "agent",
+    provider: "codex",
+    model: "a",
+    status: "idle",
+  };
+  const change = (field, value, patch = {}) =>
+    changeAgent(driver, "agent", { ...current, ...patch }, models, {
+      field,
+      value,
+      model: "a",
+      provider: "codex",
+    });
+  await change("model", "b");
+  await change("thinking", "low");
+  await change("thinking", "");
+  for (const patch of [
+    { id: "other" },
+    { provider: "other" },
+    { status: "running" },
+    { model: "b" },
+  ])
+    await assert.rejects(change("model", "b", patch));
+  await assert.rejects(change("model", "c"));
+  await assert.rejects(change("thinking", "high"));
+  assert.deepEqual(
+    events,
+    ["b", "low", null].map((v) => ["agent", v, { expectedProvider: "codex" }]),
+  );
+});

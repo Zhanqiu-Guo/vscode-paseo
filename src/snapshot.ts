@@ -2,8 +2,10 @@
 // Return a minimal projection, never the entire agent or provider snapshot.
 import { createRequire } from "node:module";
 import { realpathSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { choices, changeAgent } from "./modelControls";
 async function main() {
-  const [file, listen, id] = process.argv.slice(2);
+  const [file, listen, id, patch] = process.argv.slice(2);
   const from = createRequire(realpathSync(file));
   const { createPaseoClient } = from("@getpaseo/client");
   const socket = listen.startsWith("/");
@@ -11,10 +13,32 @@ async function main() {
     throw Error("Not local");
   const WS = from("ws");
   const url = "ws://" + (socket ? "127.0.0.1:6767" : listen) + "/ws";
-  const client = createPaseoClient({
+  const config = {
     url,
     webSocketFactory: () => new WS(socket ? "ws+unix:" + listen + ":/ws" : url),
-  });
+  };
+  if (patch && patch !== "page" && !patch.startsWith("page:")) {
+    const { DaemonClient } = from("@getpaseo/client/internal/daemon-client");
+    const { createPaseoApi } = from("@getpaseo/client");
+    const driver = new DaemonClient({
+      ...config,
+      clientId: randomUUID(),
+      clientType: "cli",
+    });
+    try {
+      await driver.connect();
+      const a = (await driver.fetchAgent({ agentId: id }))?.agent;
+      const models = choices(
+        (await createPaseoApi(driver).providers.listModels(a.provider)).models,
+      );
+      await changeAgent(driver, id, a, models, JSON.parse(patch));
+      console.log("ok");
+    } finally {
+      await driver.close();
+    }
+    return;
+  }
+  const client = createPaseoClient(config);
   try {
     await client.connect();
     if (id.startsWith("provider:")) {
@@ -26,16 +50,30 @@ async function main() {
       console.log(
         JSON.stringify({
           modes: m.modes,
-          models: d.models.map((x: any) => ({
-            id: x.id,
-            label: x.label,
-            max: x.contextWindowMaxTokens,
-          })),
+          models: choices(d.models),
         }),
       );
       return;
     }
     const agent = client.agents.ref(id);
+    if (patch?.startsWith("page")) {
+      const cursor = patch === "page" ? null : JSON.parse(patch.slice(5));
+      const page = await agent.timeline.refetch({
+        projection: "projected",
+        direction: cursor ? "before" : "tail",
+        ...(cursor ? { cursor } : {}),
+        limit: 80,
+      });
+      if (page.staleCursor || page.reset || page.gap)
+        throw Error("History changed");
+      console.log(
+        JSON.stringify({
+          items: page.entries.map((e: any) => e.item),
+          cursor: page.hasOlder ? page.startCursor : null,
+        }),
+      );
+      return;
+    }
     await agent.refresh();
     const a = agent.current();
     const {
@@ -56,6 +94,8 @@ async function main() {
         cost,
         mode: a.currentModeId,
         model: a.model,
+        thinking: a.thinkingOptionId,
+        effectiveThinking: a.effectiveThinkingOptionId,
         provider: a.provider,
         modes: a.availableModes,
       }),

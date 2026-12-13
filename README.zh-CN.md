@@ -8,6 +8,8 @@
 
 [完整使用指南](docs/guide.zh-CN.md) · 安装与升级、历史、审批、文件引用、用量和排错。以下截图使用模拟数据。
 
+在底栏选择模型和思考强度。空闲会话也可以切换。悬停圆环查看上下文，点击打开用量。设置中的「工作区工具」提供 Git 差异、手机配对、主机管理和定时任务。
+
 ![Paseo sidebar](docs/images/start-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## 快速开始
@@ -23,7 +25,7 @@
 
 - 已在 Linux 上连接 Paseo CLI 0.21.2。Windows 可以通过 Remote SSH 连接 Linux。尚未验证 Windows 原生 CLI 和 macOS。
 - 找不到程序时，在本地或远程用户设置中把 `paseoSidebar.executable` 设为可信程序的绝对路径。确认扩展宿主可找到 Node，并在同一账号运行 `paseo ls --global`。
-- 选中会话后加载最近 80 条记录，侧边栏可见时继续接收实时事件。Markdown 和代码高亮在本地渲染，禁用内嵌 HTML 和外部图片。运行时点击双竖线可中断任务。权限请求需逐条确认，摘要信息不足时请先在 Paseo 中核对操作内容。超时后请先检查任务状态，避免重复发送。
+- 选中会话后加载最近 80 条记录，向上滚动自动补载历史，侧边栏可见时继续接收实时事件。Markdown 和代码高亮在本地渲染，禁用内嵌 HTML 和外部图片。运行时点击双竖线可中断任务。权限请求需逐条确认，摘要信息不足时请先在 Paseo 中核对操作内容。超时后请先检查任务状态，避免重复发送。
 - 集群作业到期可能导致服务停止。切换节点后请重新检查服务。
 
 ## 隐私与权限

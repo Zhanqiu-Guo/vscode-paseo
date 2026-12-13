@@ -24,7 +24,9 @@ let html = fs
     "body{--vscode-editor-background:#1e1f23;--vscode-textCodeBlock-background:#161719;--vscode-charts-orange:#f5bf82;--vscode-focusBorder:#72a3ff;--vscode-input-background:#292b31;--vscode-textLink-foreground:#85bcff;--vscode-descriptionForeground:#abb0bf;--vscode-button-background:#458ff1;--vscode-button-foreground:white;font-family:Arial;color:#e7eaf2} </style>",
   );
 await p.evaluate(() => {
-  window.acquireVsCodeApi = () => ({ postMessage: (m) => console.log(m.type) });
+  window.acquireVsCodeApi = () => ({
+    postMessage: (m) => (window.sent ||= []).push(m),
+  });
 });
 await p.setContent(html);
 async function verify(stage) {
@@ -121,8 +123,21 @@ const data = {
 };
 const options = {
   modes: [{ id: "auto-review", label: "Auto-review" }],
-  models: [{ id: "m1", label: "Model 1" }],
+  models: [
+    {
+      id: "m1",
+      label: "GPT-5.5",
+      isDefault: true,
+      thinking: [
+        { id: "medium", label: "Medium", isDefault: true },
+        { id: "high", label: "High" },
+      ],
+    },
+  ],
   mode: "auto-review",
+  model: "m1",
+  thinking: "high",
+  effectiveThinking: "high",
   max: 1000000,
   used: 52300,
 };
@@ -214,4 +229,41 @@ for (const width of [260, 320, 460, 920]) {
 }
 await p.evaluate(() => (document.body.className = "vscode-light"));
 await p.click(".file");
+await p.setViewportSize({ width: 320, height: 640 });
+await send({ ...data, id: "x", reset: true, meta: options });
+assert.equal(await p.inputValue("#thinking"), "high");
+assert.equal(
+  await p.locator("#arc").getAttribute("stroke-dasharray"),
+  "5.23 100",
+);
+const batch = Array.from({ length: 80 }, (_, i) => ({
+  role: "user",
+  text: "line " + i,
+}));
+await send({ id: "x", stream: batch });
+await p.evaluate(() => {
+  window.sent = [];
+  document.querySelector("#messages").scrollTop = 40;
+});
+await p.waitForFunction(
+  () => window.sent.some((m) => m.type === "older"),
+  null,
+  { timeout: 2500 },
+);
+const first = p.locator("#messages article").first();
+const y = (await first.boundingBox()).y;
+await p.dispatchEvent("#messages", "wheel", { deltaY: -40 });
+await send({ id: "x", older: batch.slice(0, 25), more: false });
+assert.ok(
+  Math.abs((await p.locator("#messages article").nth(25).boundingBox()).y - y) <
+    1,
+);
+await p.evaluate(() => (document.querySelector("#messages").scrollTop = 0));
+await p.dispatchEvent("#messages", "wheel", { deltaY: -40 });
+assert.equal(
+  await p.evaluate(() => window.sent.filter((m) => m.type === "older").length),
+  1,
+);
+await p.selectOption("#thinking", "medium");
+assert.equal(await p.evaluate(() => window.sent.at(-1).thinking), "medium");
 await b.close();

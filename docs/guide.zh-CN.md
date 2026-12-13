@@ -6,7 +6,7 @@
 
 1. 打开受信任的 VS Code 工作区。使用 Remote SSH 时，先连到运行 Paseo 的主机。集群用户请确认登录节点与计算节点的区别。
 2. 在该窗口的集成终端检查 `node -v`、`paseo status`、`paseo provider ls`。推荐 Node 22.22 或更新版本和通过 npm 安装的 `@getpaseo/cli`。仅在已经配置过但未运行时执行 `paseo start`。
-3. [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases)，按 Ctrl+Shift+P 执行 **Extensions: Install from VSIX…**。如果文件在远程主机，也可以在该主机的 VS Code 终端执行 `code --install-extension /path/to/vscode-paseo-0.4.1.vsix`。确认扩展装在 SSH 主机上。
+3. [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases)，按 Ctrl+Shift+P 执行 **Extensions: Install from VSIX…**。如果文件在远程主机，也可以在该主机的 VS Code 终端执行 `code --install-extension /path/to/vscode-paseo-0.5.0.vsix`。确认扩展装在 SSH 主机上。
 4. 0.2.0 可直接升级。若早期原型也在运行，请在扩展面板禁用 `local-tools.paseo-sidebar`，保留 `zhanqiu-guo.vscode-paseo`。保存草稿后执行 **Developer: Reload Window**。点击活动栏的 Paseo 图标，或运行 **Paseo: Open in Editor**。
 
 ## 第一次对话
@@ -21,7 +21,7 @@
 
 ## 历史、设置与用量
 
-- **时钟** 打开可搜索的非归档会话。按名称、助手、路径筛选。「所有项目」限同一 Paseo 服务，追问使用原会话目录。上方「加载更早记录」可从 80 条逐步增加到 640 条时间线事件。
+- **时钟** 打开可搜索的非归档会话。按名称、助手、路径筛选。「所有项目」限同一 Paseo 服务，追问使用原会话目录。初次显示最近 80 条事件。向上滚到聊天区顶部附近时自动补载更早的记录，并保持阅读位置。失败时再向上滚动即可重试。
 - **滑杆** 选择多根工作区中的目录、首选助手、工具活动显示及回车发送偏好。默认从首个文件夹开始。新会话优先复用规范路径唯一匹配的 Paseo 工作区。若要使用特定 Git worktree，请打开其根目录。没有唯一匹配时传入当前目录，不向上猜父仓库。
 - **柱状图或底部上下文** 上半区来自 SDK 的最近一次会话报告。窗口占用百分比为已占用 token 除以上限。输入、输出、缓存和费用均按原始报告显示，未必是累计值。下半区为不同账号的已用额度、重置时间和可用余额。点击「刷新账号用量」主动查询。破折号表示未报告，不代表零消耗。示例截图使用模拟数据。
 
@@ -40,5 +40,7 @@
 
 ## 连接与功能范围
 
-- 新会话可选择模型。已有会话可以切换审批模式，暂不能在插件内原地换模型。
-- Remote SSH 在远程主机上运行扩展。另一台已经配对的 Paseo 客户端可以访问同一服务。插件没有手机配对、中继配置或跨主机管理界面。手机连接见 [Paseo 官方连接指南](https://paseo.sh/docs/connectivity)。配对链接和二维码请勿公开。
+- 在输入框下方选择模型和思考强度。已有会话空闲时可切换同一助手的模型。强度选项随模型变化，自动模式沿用助手默认设置。运行中请等待本轮结束。圆环悬停显示已用与上限，点击查看详情。虚线表示尚无数据。
+- 输入框下的麦克风调用 VS Code 编辑器听写，需要可用的语音支持。在临时编辑器确认文字后点「插入草稿」，自行检查并发送。Git 改动按钮通过内置 Git 扩展查看整个仓库的差异，包括自己做的改动。
+- 打开设置中的「工作区工具」。手机配对经确认后在独立终端运行 `paseo pair`。请勿分享二维码或链接。中继设置参见 [Paseo 连接指南](https://paseo.sh/docs/connectivity)。主机管理支持注册 SSH 或 WSS 地址、启用、停用和移除。切换当前工作主机仍需打开相应的 Remote SSH 窗口。
+- 定时任务可查看当前服务上的任务，暂停、恢复、执行一次或删除。创建时先打开新对话，选好模型和权限，输入草稿但不要发送。进入「定时任务」，用草稿创建并核对目录、权限和五字段 UTC cron 表达式。周期任务可能产生费用。

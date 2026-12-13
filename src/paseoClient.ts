@@ -2,6 +2,8 @@ import { canonical } from "./files";
 import { existsSync } from "node:fs";
 export type Provider = { provider: string; label: string; defaultMode: string };
 export type Choice = {
+  thinking?: Choice[];
+  isDefault?: boolean;
   id: string;
   label: string;
   description?: string;
@@ -9,6 +11,8 @@ export type Choice = {
   max?: number;
 };
 export type Meta = {
+  thinking?: string;
+  effectiveThinking?: string;
   model?: string;
   mode?: string;
   provider?: string;
@@ -100,6 +104,7 @@ export class PaseoClient {
     text: string,
     options?: {
       workspace?: string;
+      thinking?: string;
       model?: string;
       mode?: string;
       allowed: string[];
@@ -143,6 +148,7 @@ export class PaseoClient {
           : ["--cwd", folder]),
         "--provider",
         provider,
+        ...(options?.thinking ? ["--thinking", options.thinking] : []),
         ...(options?.model ? ["--model", options.model] : []),
         ...(options?.mode ? ["--mode", options.mode] : []),
         "--",
@@ -252,23 +258,52 @@ export class PaseoClient {
     if (!validId(id) || !validId(value)) throw Error("Invalid session or mode");
     await this.execute(["agent", "mode", id, value, "--json"]);
   }
+  private async sdk(
+    setting: string,
+    target: string,
+    patch?: import("./modelControls").Change | string,
+  ) {
+    const { listen } = json(await this.execute(["status", "--json"]));
+    if (!listen) throw Error();
+    const { file, home, env } = environment(setting);
+    const path = isAbsolute(file)
+      ? file
+      : env.PATH.split(delimiter)
+          .map((dir) => join(dir, file))
+          .find((f) => existsSync(f));
+    if (!path) throw Error();
+    const result = await promisify(execFile)(
+      "node",
+      [
+        join(__dirname, "snapshot.js"),
+        path,
+        listen,
+        target,
+        ...(patch
+          ? [typeof patch === "string" ? patch : JSON.stringify(patch)]
+          : []),
+      ],
+      { env, cwd: home, timeout: 12000, maxBuffer: 12 * 1024 * 1024 },
+    );
+    return result.stdout.trim();
+  }
+  async change(
+    setting: string,
+    id: string,
+    patch: import("./modelControls").Change,
+  ) {
+    if (!validId(id)) throw Error("Invalid session");
+    try {
+      if ((await this.sdk(setting, id, patch)) !== "ok") throw Error();
+    } catch {
+      throw Error(
+        "Paseo could not confirm this change. Check that the session is idle and the provider supports this setting.",
+      );
+    }
+  }
   async metadata(setting: string, target: string): Promise<Meta> {
     try {
-      const { listen } = json(await this.execute(["status", "--json"]));
-      if (!listen) throw Error();
-      const { file, home, env } = environment(setting);
-      const path = isAbsolute(file)
-        ? file
-        : env.PATH.split(delimiter)
-            .map((dir) => join(dir, file))
-            .find((f) => existsSync(f));
-      if (!path) throw Error();
-      const result = await promisify(execFile)(
-        "node",
-        [join(__dirname, "snapshot.js"), path, listen, target],
-        { env, cwd: home, timeout: 9000 },
-      );
-      return json(result.stdout);
+      return json(await this.sdk(setting, target));
     } catch {
       if (target.startsWith("provider:")) {
         const models = json(
@@ -282,11 +317,28 @@ export class PaseoClient {
       const a = json(await this.execute(["inspect", target, "--json"]));
       return {
         model: a.Model,
+        thinking: a.Thinking,
         mode: a.Mode,
         modes: a.AvailableModes || [],
         provider: a.Provider,
       };
     }
+  }
+  async page(setting: string, id: string, cursor?: unknown) {
+    if (!validId(id)) throw Error("Invalid session");
+    const raw = json(
+      await this.sdk(
+        setting,
+        id,
+        cursor ? "page:" + JSON.stringify(cursor) : "page",
+      ),
+    );
+    return {
+      items: raw.items
+        .map((x: any) => entry(JSON.stringify(x)))
+        .filter((x?: Entry) => x && x.role !== "permission") as Entry[],
+      cursor: raw.cursor,
+    };
   }
   logs(id: string) {
     if (!validId(id)) throw Error("Invalid session");

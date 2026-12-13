@@ -4,6 +4,9 @@ export function activate(ctx: vs.ExtensionContext) {
   const sidebar = new Sidebar(ctx.extensionPath);
   ctx.subscriptions.push(
     sidebar,
+    vs.workspace.registerTextDocumentContentProvider("paseo-empty", {
+      provideTextDocumentContent: () => "",
+    }),
     vs.window.registerWebviewViewProvider("paseoSidebar.chat", sidebar, {
       webviewOptions: { retainContextWhenHidden: true },
     }),

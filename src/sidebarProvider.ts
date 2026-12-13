@@ -1,3 +1,5 @@
+import { History } from "./history";
+import { manage, dictate, ScheduleDraft } from "./features";
 import { locate, canonical } from "./files";
 import { hostname } from "node:os";
 import * as vs from "vscode";
@@ -24,9 +26,17 @@ type Message = {
   request?: string;
   mode?: string;
   model?: string;
+  thinking?: string;
   force?: boolean;
-  tail?: number;
 };
+function validateModel(meta: Meta, m: Message) {
+  const model = meta.models?.find((x) =>
+    m.model ? x.id === m.model : x.isDefault,
+  );
+  if (m.model && !model) throw Error("Invalid model");
+  if (m.thinking && !model?.thinking?.some((t) => t.id === m.thinking))
+    throw Error("Invalid thinking level");
+}
 export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
   private cleanups = new Set<() => void>();
   dispose() {
@@ -74,7 +84,6 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
     if (isSidebar) this.reference = insert;
     let pending = Promise.resolve();
     let providers: Provider[] = [],
-      tail = 80,
       settingsKey = "";
     const catalogs = new Map<string, Meta>();
     async function confirmMode(meta: Meta, mode: string, provider: string) {
@@ -131,6 +140,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
       }, delay);
     }
     function disconnect() {
+      history = new History();
       clearTimeout(statusTimer);
       statusTimer = undefined;
       watch?.();
@@ -147,7 +157,9 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
       if (!disposed && view.visible)
         timer = setTimeout(() => schedule({ type: "poll" }), ms);
     }
+    let history = new History();
     function connect(setting: string) {
+      const connected = (history = new History());
       const target = id;
       let entries: Entry[] = [];
       let needsReview = false;
@@ -156,6 +168,8 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         target,
         (e) => {
           retry = 2000;
+          if (connected !== history) return;
+          connected.observe(e);
           if (e.role === "permission") needsReview = true;
           else entries.push(e);
           if (!flush)
@@ -178,7 +192,6 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           later(retry);
           retry = Math.min(30000, retry * 2);
         },
-        tail,
       );
     }
     async function update(m: Message) {
@@ -195,7 +208,8 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           "allow",
           "deny",
           "mode",
-          "history",
+          "model",
+          "thinking",
         ].includes(m.type)
       )
         return;
@@ -210,11 +224,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
       const manual = m.type !== "poll";
       try {
         if (!folder) throw Error("Open a trusted project folder first.");
-        if (["scope", "select", "refresh", "history"].includes(m.type))
-          disconnect();
-        if (m.type === "select" || m.type === "scope") tail = 80;
-        if (m.type === "history" && id && id === m.id)
-          tail = Math.min(640, tail * 2);
+        if (["scope", "select", "refresh"].includes(m.type)) disconnect();
         if (m.type === "scope" && m.text && folders.includes(m.text)) {
           chosen = m.text;
           root = m.text;
@@ -240,7 +250,17 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
             throw Error("Unknown session");
           id = m.id || "";
         }
-        if (["send", "stop", "allow", "deny", "mode"].includes(m.type)) {
+        if (
+          [
+            "send",
+            "stop",
+            "allow",
+            "deny",
+            "mode",
+            "model",
+            "thinking",
+          ].includes(m.type)
+        ) {
           const selected = agents.find((a) => a.id === id);
           if (m.id !== id || (!selected && (id || m.type !== "send")))
             throw Error("Session changed. Refresh first.");
@@ -251,8 +271,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
               const meta = catalogs.get(provider);
               if (!meta || !providers.some((p) => p.provider === provider))
                 throw Error("Refresh available providers.");
-              if (m.model && !meta.models?.some((x) => x.id === m.model))
-                throw Error("Invalid model");
+              validateModel(meta, m);
               if (meta.modes?.length || m.mode)
                 await confirmMode(meta, m.mode || "", provider);
               else
@@ -265,9 +284,25 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
               workspace,
               allowed: providers.map((p) => p.provider),
               model: m.model,
+              thinking: m.thinking,
               mode: m.mode,
             });
             post({ sent: true });
+          } else if (m.type === "model" || m.type === "thinking") {
+            const before = await client.metadata(setting, id);
+            if (
+              !before.provider ||
+              selected?.status !== "idle" ||
+              before.model !== m.text
+            )
+              throw Error("Session changed or busy. Refresh and try again.");
+            if (!disposed)
+              await client.change(setting, id, {
+                field: m.type,
+                value: (m.type === "model" ? m.model : m.thinking) || "",
+                model: before.model,
+                provider: before.provider,
+              });
           } else if (m.type === "mode") {
             const meta = await client.metadata(setting, id);
             await confirmMode(
@@ -324,6 +359,16 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
               client.metadata(setting, id).catch(() => null),
             ])
           : [[], null];
+        if (meta?.provider) {
+          let controls = catalogs.get(meta.provider);
+          if (!controls) {
+            controls = await client
+              .metadata(setting, "provider:" + meta.provider)
+              .catch(() => undefined);
+            if (controls) catalogs.set(meta.provider, controls);
+          }
+          meta.models = controls?.models || [];
+        }
         permissions = requests;
         if (disposed) return;
         root = selected ? canonical(selected.cwd) : working;
@@ -333,7 +378,6 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           agents,
           providers,
           meta,
-          tail,
           id,
           all,
           folder: root,
@@ -443,6 +487,66 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         .getConfiguration("paseoSidebar")
         .get<string>("executable", "");
       const client = new PaseoClient(runner(setting));
+      if (m.type === "older") {
+        const target = id,
+          previous = history;
+        if (!target || m.id !== id) return;
+        try {
+          const page = await previous.older((cursor) =>
+            client.page(setting, target, cursor),
+          );
+          if (previous === history && id === target)
+            post({ id, ...(page || { older: [], more: true }) });
+        } catch {
+          if (previous === history && id === target)
+            post({ id, older: [], more: true, pageError: true });
+        }
+        return;
+      }
+      if (["pair", "hosts", "schedules", "diff", "voice"].includes(m.type)) {
+        try {
+          if (!root || id !== m.id)
+            throw Error("Open the correct workspace and try again.");
+          if (m.type === "voice") {
+            const original = id,
+              folder = root;
+            const text = await dictate();
+            if (text && id === original && root === folder && !disposed)
+              post({ dictation: text });
+            else if (text)
+              post({
+                notice: "Session changed. Your dictation is in the editor.",
+              });
+            return;
+          }
+          let draft: ScheduleDraft | undefined;
+          if (
+            m.type === "schedules" &&
+            !id &&
+            m.text?.trim() &&
+            m.provider &&
+            m.mode
+          ) {
+            const catalog = catalogs.get(m.provider);
+            if (catalog?.modes?.some((x) => x.id === m.mode)) {
+              validateModel(catalog, m);
+              draft = {
+                text: m.text,
+                provider: m.provider,
+                model: m.model,
+                mode: m.mode,
+                thinking: m.thinking,
+              };
+            }
+          }
+          await manage(m.type, setting, root, draft);
+        } catch (e) {
+          void vs.window.showErrorMessage(
+            e instanceof Error ? e.message : "Paseo operation failed",
+          );
+        }
+        return;
+      }
       if (m.type === "usage") {
         try {
           post({ usage: await client.usage(m.force === true) });
