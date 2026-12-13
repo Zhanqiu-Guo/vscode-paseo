@@ -8,11 +8,11 @@
 
 [完整使用指南](docs/guide.zh-CN.md) · 安装与升级、历史、审批、文件引用、用量和排错。以下截图使用模拟数据。
 
-点击附件旁的模型名，悬停浏览供应商并选择模型。点击模型旁的强度可调整思考设置。空闲会话也可以切换。悬停圆环查看上下文，点击打开用量。设置中的「工作区工具」提供 Git 差异、手机配对、主机管理和定时任务。
+点击附件旁的模型名，点击左侧供应商，再从右侧选择模型。点击模型旁的强度可调整思考设置。空闲会话也可以切换。悬停圆环查看上下文，点击打开用量。设置中的「工作区工具」提供 Git 差异、手机配对、主机管理和定时任务。
 
-跨供应商切换在下一次发送时确认。点击权限图标或思考强度可调整模式、Effort 和当前模型支持的高级选项。在会话中展开「子任务」可查看活动、委派任务或配置调度。
+跨供应商切换在下一次发送时确认。点击权限图标切换审批模式。点击模型旁的强度调整 Effort 和速度。在会话中展开「子任务」可查看活动、委派任务或配置调度。
 
-![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Effort](docs/images/mode-dark.png) ![Subagents](docs/images/workers-light.png)
+![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Speed](docs/images/speed-dark.png) ![Subagents](docs/images/workers-light.png)
 
 ## 快速开始
 
@@ -39,3 +39,6 @@
 使用 Node.js 22.22 或更新版本，依次运行 `npm ci --ignore-scripts`、`npm test`、`npm run package`。详见 [贡献指南](CONTRIBUTING.md)。
 
 采用 MIT 许可证。感谢 [Paseo](https://github.com/getpaseo/paseo) 提供 CLI。
+
+
+供应商标识来自 [Lobe Icons](https://github.com/lobehub/lobe-icons)，随插件本地打包。[许可说明](assets/PROVIDER_ICONS_LICENSE.txt)

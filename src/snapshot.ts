@@ -86,6 +86,24 @@ async function main() {
     }
     await agent.refresh();
     const a = agent.current();
+    // The daemon does not expose cache expiry. Exclude metadata edits, tool
+    // events and previous providers when estimating the last Claude reply.
+    let lastReplyAt: string | undefined;
+    if (
+      a.provider === "claude" &&
+      Date.now() - Date.parse(a.updatedAt) < 3600000
+    ) {
+      const page = await agent.timeline
+        .refetch({ projection: "projected", direction: "tail", limit: 12 })
+        .catch(() => null);
+      const reply = page?.entries
+        .slice()
+        .reverse()
+        .find((e: any) => e.item.type === "assistant_message");
+      const model = reply?.item.model || reply?.item.modelId;
+      if (reply?.provider === a.provider && (!model || model === a.model))
+        lastReplyAt = reply.timestamp;
+    }
     const {
       contextWindowUsedTokens: used,
       contextWindowMaxTokens: max,
@@ -101,6 +119,7 @@ async function main() {
         input,
         output,
         cached,
+        lastReplyAt,
         cost,
         controls: controls(a),
         mode: a.currentModeId,

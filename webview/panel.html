@@ -1004,9 +1004,7 @@
       #text {
         font-size: 13px;
         line-height: 1.55;
-        min-height: 61px;
-        padding: 3px 6px;
-        resize: vertical;
+        resize: none;
       }
       #modeInfo {
         margin-top: 2px;
@@ -1124,7 +1122,11 @@
       }
       #compose textarea {
         padding: 10px 12px;
-        min-height: 72px;
+        min-height: 0;
+        max-height: max(42px, min(25vh, 184px));
+        field-sizing: content;
+        overflow-y: auto;
+        resize: none;
         border: 0;
       }
       #toolbar {
@@ -1399,13 +1401,13 @@
         position: absolute;
         bottom: calc(100% + 7px);
         right: 0;
-        width: min(100%, 410px);
+        width: min(calc(100% - 26px), 270px);
         background: var(--surface);
         color: var(--fg);
         box-shadow: 0 8px 34px #0003;
         border: 1px solid var(--edge);
         border-radius: 12px;
-        max-height: calc(100vh - 200px);
+        max-height: min(60vh, 390px);
         overflow: auto;
         z-index: 6;
         padding: 5px;
@@ -1453,10 +1455,33 @@
         background: var(--primary);
         color: var(--onPrimary);
       }
-      #strength {
-        border-top: 1px solid var(--line);
-        margin-top: 5px;
+      #options[data-page="effort"] {
+        width: min(calc(100% - 12px), 236px);
+        right: auto;
+        left: 8px;
       }
+      #options [hidden] {
+        display: none;
+      }
+      #strength:not([hidden]) {
+        flex-wrap: wrap;
+      }
+      #switches:not(:empty) {
+        border-top: 1px solid var(--line);
+        padding-top: 3px;
+      }
+      #switches small {
+        display: block;
+        padding: 7px;
+      }
+      #options[data-page="effort"] #modeHeader {
+        padding-bottom: 3px;
+      }
+      #effort[aria-expanded="true"],
+      #toolbar #permission[aria-expanded="true"] {
+        background: var(--soft);
+      }
+
       #strength > div {
         border-radius: 16px;
         gap: 0;
@@ -1489,7 +1514,7 @@
       #strength button:hover {
         outline: 1px solid var(--accent);
       }
-      #switches button {
+      #switches button[role="switch"] {
         width: 34px;
         height: 19px;
         border-radius: 12px;
@@ -1498,7 +1523,7 @@
         border: 1px solid var(--edge);
         color: var(--muted);
       }
-      #switches button:after {
+      #switches button[role="switch"]:after {
         content: "";
         display: block;
         border-radius: 50%;
@@ -1506,17 +1531,157 @@
         height: 13px;
         background: currentColor;
       }
-      #switches button[aria-checked="true"] {
+      #switches button[role="switch"][aria-checked="true"] {
         background: var(--primary);
         color: var(--onPrimary);
       }
-      #switches button[aria-checked="true"]:after {
+      #switches button[role="switch"][aria-checked="true"]:after {
         margin-left: auto;
       }
-      #switches select {
-        max-width: 55%;
+
+      #switches .speed {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        white-space: nowrap;
+        gap: 5px;
+      }
+      #switches .segments {
+        min-width: 0;
+        display: flex;
+        gap: 1px;
+        padding: 2px;
         background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      #switches .segments button {
+        min-width: 0;
+        padding: 4px 5px;
+        font-size: 11px;
+        line-height: 1.25;
+        border-radius: 5px;
+        background: none;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      @media (max-width: 285px) {
+        #switches .speed {
+          padding-inline: 4px;
+        }
+        #switches .segments button {
+          padding-inline: 3px;
+        }
+      }
+      #switches .segments button:hover {
+        background: var(--soft);
         color: var(--fg);
+      }
+      #switches .segments button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--onPrimary);
+        font-weight: 600;
+      }
+      svg.vendorLogo {
+        display: inline-block;
+        height: 14px;
+        width: 14px;
+        flex: none;
+        vertical-align: -2px;
+        stroke: none;
+        fill: currentColor;
+        fill-rule: evenodd;
+      }
+      svg.vendorLogo[data-vendor="claude"] {
+        color: #cf7753;
+      }
+      body.vscode-light svg.vendorLogo[data-vendor="claude"] {
+        color: #b64c26;
+      }
+      body[class*="high-contrast"] svg.vendorLogo {
+        color: var(--fg);
+      }
+      #choose {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      #choose span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #picker button .vendorLogo {
+        margin-right: 6px;
+      }
+      #vendors button {
+        padding-inline: 5px;
+      }
+      #toolbar #cache:not([hidden]) {
+        display: flex;
+        gap: 2px;
+        width: auto;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        margin-left: auto;
+        padding: 0 3px;
+      }
+      #toolbar #cache svg {
+        width: 13px;
+        height: 13px;
+      }
+      #cache:not([hidden]) + #meter {
+        margin-left: 0;
+      }
+      #toolbar #cache[hidden] {
+        display: none;
+      }
+      @media (max-width: 380px) {
+        #toolbar:has(#cache:not([hidden])) {
+          gap: 1px;
+        }
+        #toolbar:has(#cache:not([hidden])) > button:not(#send, #cache) {
+          width: 23px;
+        }
+        #toolbar #cache:not([hidden]) {
+          padding: 0 1px;
+        }
+      }
+      @media (max-width: 321px) {
+        #toolbar:has(#cache:not([hidden])) > button:not(#send, #cache) {
+          width: 21px;
+        }
+        #toolbar:has(#cache:not([hidden])) #send {
+          flex-basis: 25px;
+          height: 25px;
+        }
+        #toolbar:has(#cache:not([hidden])) #choose {
+          gap: 3px;
+        }
+
+        #toolbar #cache svg {
+          display: none;
+        }
+        #picker button .vendorLogo {
+          margin-right: 3px;
+          width: 12px;
+        }
+      }
+      @media (max-width: 282px) {
+        #toolbar #cache:not([hidden]) {
+          font-size: 10px;
+        }
+        #choose {
+          gap: 2px;
+        }
+        #level {
+          max-width: 42px;
+        }
       }
       @media (max-height: 410px) {
         #options {
@@ -1567,7 +1732,7 @@
     <section id="compose">
       <textarea
         id="text"
-        rows="3"
+        rows="1"
         aria-label="Prompt"
         maxlength="16000"
       ></textarea>
@@ -1583,6 +1748,12 @@
           ></button>
           <button id="effort" hidden><span id="level"></span></button>
         </span>
+        <button id="cache" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 6v6l4 2" /></svg
+          ><span></span>
+        </button>
         <button id="meter">
           <svg viewBox="0 0 28 28" aria-hidden="true">
             <circle id="track" cx="14" cy="14" r="11" pathLength="100" />
@@ -1604,7 +1775,8 @@
       </section>
       <section id="options" hidden role="dialog">
         <div id="modeHeader">
-          <strong id="modeTitle"></strong><small>Shift + Tab</small>
+          <strong id="modeTitle"></strong
+          ><small id="modeKeys">Shift + Tab</small>
         </div>
         <section id="modes"></section>
         <section id="strength"></section>
@@ -1653,7 +1825,9 @@
         <h3 id="folderTitle"></h3>
         <select id="folders"></select>
         <h3 id="defaults"></h3>
-        <select id="preferred"></select
+        <select id="preferred"></select>
+        <h3 id="cacheLabel"></h3>
+        <select id="cacheWindow" aria-labelledby="cacheLabel"></select
         ><label
           ><input type="checkbox" id="showTools" /><span
             id="toolLabel"
@@ -1740,19 +1914,25 @@
           mark();
         }
       };
-      $("modeTitle").textContent = tr("Mode", "权限模式");
+
       const panelOptions = $("options");
       function closeOptions() {
         panelOptions.hidden = true;
+        for (const name of ["permission", "effort"])
+          $(name).setAttribute("aria-expanded", "false");
       }
-      function toggleOptions() {
-        if (!panelOptions.hidden) {
+      function toggleOptions(page) {
+        if (!panelOptions.hidden && panelOptions.dataset.page === page) {
           closeOptions();
           return;
         }
         closePicker();
         panelOptions.hidden = false;
-        if ((!current || next) && !meta.controls)
+        panelOptions.dataset.page = page;
+        panelOptions.scrollTop = 0;
+        for (const name of ["permission", "effort"])
+          $(name).setAttribute("aria-expanded", String(page === name));
+        if (page === "effort" && (!current || next) && !meta.controls)
           api.postMessage({
             type: "controls",
             id: current,
@@ -1761,7 +1941,12 @@
           });
         renderOptions();
       }
-      $("permission").onclick = $("effort").onclick = toggleOptions;
+      for (const name of ["permission", "effort"]) {
+        $(name).onclick = () => toggleOptions(name);
+        $(name).setAttribute("aria-controls", "options");
+        $(name).setAttribute("aria-haspopup", "dialog");
+        $(name).setAttribute("aria-expanded", "false");
+      }
       document.addEventListener("pointerdown", (e) => {
         if (
           !panelOptions.contains(e.target) &&
@@ -1792,39 +1977,53 @@
         const box = $("modes"),
           mode = $("mode"),
           effort = $("thinking");
+        const permissions = panelOptions.dataset.page === "permission";
+        $("modeTitle").textContent = permissions
+          ? tr("Mode", "权限模式")
+          : tr("Model settings", "模型设置");
+        panelOptions.setAttribute("aria-label", $("modeTitle").textContent);
+        $("modeKeys").hidden = !permissions;
+        box.hidden = !permissions;
+        $("strength").hidden = permissions || effort.hidden;
+        $("switches").hidden = permissions;
         box.replaceChildren();
-        for (const x of meta.modes || []) {
-          const b = add(box, "button", "");
-          b.disabled = busy;
-          const on = x.id === mode.value;
-          b.setAttribute("aria-pressed", String(on));
-          add(
-            b,
-            "span",
-            /auto/i.test(x.id)
-              ? "ϟ"
-              : /plan/i.test(x.id)
-                ? "◇"
-                : /edit/i.test(x.id)
-                  ? "‹/›"
-                  : /bypass|full/i.test(x.id)
-                    ? "△"
-                    : "◉",
-          );
-          const label = add(b, "section", x.label || x.id);
-          if (x.description) add(label, "small", x.description);
-          add(b, "span", on ? "✓" : "");
-          b.onclick = () => {
-            closeOptions();
-            if (!on) {
-              mode.value = x.id;
-              mode.onchange();
-            }
-          };
+        $("strength").replaceChildren();
+        $("switches").replaceChildren();
+        if (permissions) {
+          if (!meta.modes?.length)
+            add(box, "small", tr("Modes unavailable", "暂无可用权限模式"));
+          for (const x of meta.modes || []) {
+            const b = add(box, "button", "");
+            b.disabled = busy;
+            const on = x.id === mode.value;
+            b.setAttribute("aria-pressed", String(on));
+            add(
+              b,
+              "span",
+              /auto/i.test(x.id)
+                ? "ϟ"
+                : /plan/i.test(x.id)
+                  ? "◇"
+                  : /edit/i.test(x.id)
+                    ? "‹/›"
+                    : /bypass|full/i.test(x.id)
+                      ? "△"
+                      : "◉",
+            );
+            const label = add(b, "section", x.label || x.id);
+            if (x.description) add(label, "small", x.description);
+            add(b, "span", on ? "✓" : "");
+            b.onclick = () => {
+              closeOptions();
+              if (!on) {
+                mode.value = x.id;
+                mode.onchange();
+              }
+            };
+          }
+          return;
         }
         const row = $("strength");
-        row.replaceChildren();
-        row.hidden = effort.hidden;
         if (!row.hidden) {
           add(
             row,
@@ -1848,7 +2047,6 @@
           }
         }
         const switches = $("switches");
-        switches.replaceChildren();
         for (const c of meta.controls || []) {
           const r = add(switches, "div", "");
           r.title = c.description || "";
@@ -1872,15 +2070,28 @@
             b.disabled = disabled;
             b.onclick = () => set(!value);
           } else {
-            const menu = add(r, "select", "");
+            r.className = "speed";
+            const menu = add(r, "div", "");
+            menu.className = "segments";
+            menu.setAttribute("role", "group");
             menu.setAttribute("aria-label", c.label);
-            for (const x of c.choices || [])
-              menu.add(new Option(x.label, x.value));
-            menu.value = value;
-            menu.disabled = disabled;
-            menu.onchange = () => set(menu.value);
+            for (const x of c.choices || []) {
+              const b = add(menu, "button", x.label || x.value);
+              b.title = x.description || x.label || x.value;
+              b.setAttribute("aria-pressed", String(x.value === value));
+              b.disabled = disabled;
+              b.onclick = () => {
+                if (x.value !== value) set(x.value);
+              };
+            }
           }
         }
+        if (effort.hidden && meta.controls && !meta.controls.length)
+          add(
+            switches,
+            "small",
+            tr("No model options available", "当前模型未提供更多选项"),
+          );
         if ((!current || next) && !meta.controls)
           add(switches, "small", tr("Loading model options…", "加载模型选项…"));
       }
@@ -2142,7 +2353,56 @@
           }
           if (name === "history") $("search").focus();
         };
-      $("meter").onclick = $("usage").onclick;
+      $("cache").onclick = $("meter").onclick = $("usage").onclick;
+      $("cacheLabel").textContent = tr(
+        "Claude cache estimate",
+        "Claude 缓存估算",
+      );
+      $("cacheWindow").replaceChildren(
+        new Option(tr("5 minutes", "5 分钟"), "5"),
+        new Option(tr("1 hour", "1 小时"), "60"),
+        new Option(tr("Off", "关闭"), "0"),
+      );
+      $("cacheWindow").value = String(prefs.cacheWindow ?? 5);
+      $("cacheWindow").onchange = () => {
+        prefs.cacheWindow = Number($("cacheWindow").value);
+        save();
+        refreshCache();
+      };
+      let cacheTick;
+      function refreshCache() {
+        clearTimeout(cacheTick);
+        const button = $("cache");
+        const at = Date.parse(live.lastReplyAt);
+        const windowMinutes = prefs.cacheWindow ?? 5;
+        const age = Date.now() - at;
+        const left = windowMinutes * 60000 - age;
+        button.hidden = !(
+          current &&
+          live.provider === "claude" &&
+          age >= 0 &&
+          windowMinutes > 0 &&
+          left > 0 &&
+          !next
+        );
+        if (button.hidden) return;
+        const seconds = Math.ceil(left / 1000);
+        button.querySelector("span").textContent =
+          "≈" + (seconds >= 60 ? Math.ceil(seconds / 60) + "m" : seconds + "s");
+        button.title =
+          tr("Estimated cache time remaining", "预估缓存剩余时间") +
+          " · " +
+          Math.floor(seconds / 60) +
+          ":" +
+          String(seconds % 60).padStart(2, "0") +
+          "\n" +
+          tr(
+            "Based on the latest Claude reply. Cache hits are not guaranteed.",
+            "根据最近一次 Claude 回复估算，实际缓存命中以服务端为准。",
+          );
+        button.setAttribute("aria-label", button.title);
+        cacheTick = setTimeout(refreshCache, Math.min(1000, left));
+      }
       $("reload").onclick = () => {
         $("reload").disabled = true;
         api.postMessage({ type: "usage", force: true });
@@ -2260,7 +2520,15 @@
           " " +
           states.completed[0];
       }
+      function fitPrompt() {
+        if (window.CSS?.supports("field-sizing", "content")) return;
+        const text = $("text");
+        text.style.height = "auto";
+        if (text.scrollHeight) text.style.height = text.scrollHeight + "px";
+      }
+      window.addEventListener("resize", fitPrompt);
       function updateAction() {
+        fitPrompt();
         const stop = !!current && active?.status === "running";
         const button = $("send");
         const label = stop
@@ -2387,18 +2655,47 @@
           "Paseo"
         );
       }
+      function logo(parent, provider) {
+        const id = provider?.split("/")[0];
+        const vendor =
+          {
+            codex: "openai",
+            copilot: "githubcopilot",
+            "github-copilot": "githubcopilot",
+            "claude-code": "claude",
+          }[id] || id;
+        const paths = window.providerIcons?.[vendor];
+        if (!Array.isArray(paths)) return;
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.classList.add("vendorLogo");
+        svg.dataset.vendor = vendor;
+        for (const d of paths) {
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", d);
+          svg.append(path);
+        }
+        parent.prepend(svg);
+      }
       function syncChip() {
         const model = $("model"),
           thinking = $("thinking"),
           mode = $("mode");
         const vendor = providerId();
         const name = model.selectedOptions[0]?.textContent;
-        modelButton.textContent =
+        modelButton.replaceChildren();
+        add(
+          modelButton,
+          "span",
           (model.value && name) ||
-          (current
-            ? speaker({})
-            : providers.find((p) => p.provider === vendor)?.label) ||
-          tr("Select model", "选择模型");
+            (current
+              ? speaker({})
+              : providers.find((p) => p.provider === vendor)?.label) ||
+            tr("Select model", "选择模型"),
+        );
+        logo(modelButton, vendor);
         modelButton.title = [
           vendor,
           name,
@@ -2408,9 +2705,19 @@
           .join(" · ");
         modelButton.disabled =
           busy || !ready || (!providers.length && !meta.models?.length);
-        $("effort").hidden = thinking.hidden || !thinking.options.length;
-        $("level").textContent = thinking.selectedOptions[0]?.textContent || "";
-        $("effort").title = thinking.title;
+        const hasEffort = !thinking.hidden && thinking.options.length > 0;
+        $("effort").hidden =
+          !hasEffort &&
+          !(
+            meta.controls?.length ||
+            (!meta.controls && (!current || next) && vendor)
+          );
+        $("level").textContent = hasEffort
+          ? thinking.selectedOptions[0]?.textContent
+          : "•••";
+        $("effort").title = hasEffort
+          ? thinking.title
+          : tr("Model settings", "模型设置");
         const permission = $("permission");
         const option = meta.modes?.find((x) => x.id === mode.value);
         const elevated =
@@ -2443,7 +2750,7 @@
         $("effort").disabled = busy;
         $("permission").disabled = busy;
         $("permission").setAttribute("aria-label", mode.title);
-        $("effort").setAttribute("aria-label", thinking.title || "Effort");
+        $("effort").setAttribute("aria-label", $("effort").title);
         $("pendingModel").hidden = !next;
         $("pendingModel").textContent = next
           ? tr("Next turn · ", "下一轮 · ") +
@@ -2494,6 +2801,7 @@
         }
         for (const x of list) {
           const b = add(box, "button", x.label || x.id);
+          logo(b, browsing);
           b.title = [x.id, x.max ? fmt(x.max) + " tokens" : ""]
             .filter(Boolean)
             .join(" · ");
@@ -2594,13 +2902,11 @@
           available.unshift({ provider: id, label: id });
         for (const p of available) {
           const b = add(vendors, "button", p.label || p.provider);
+          logo(b, p.provider);
           b.dataset.provider = p.provider;
-          b.onmouseenter =
-            b.onfocus =
-            b.onclick =
-              () => {
-                if (browsing !== p.provider) browse(p.provider);
-              };
+          b.onclick = () => {
+            if (browsing !== p.provider) browse(p.provider);
+          };
         }
         query.value = "";
         picker.hidden = false;
@@ -2635,7 +2941,7 @@
           if (
             !picker.hidden &&
             !picker.contains(e.target) &&
-            e.target !== modelButton
+            !modelButton.contains(e.target)
           )
             closePicker();
         });
@@ -2786,6 +3092,7 @@
             ? tr(" (model limit)", "（模型标称上限）")
             : "");
         meterButton.setAttribute("aria-label", meterButton.title);
+        refreshCache();
         if (!$("usagePage").hidden) stats();
       }
       $("model").onchange = () => {
@@ -3060,7 +3367,8 @@
             const article = add(target, "article", "");
             article.className = e.role;
             const head = add(article, "strong", "");
-            if (e.role !== "user")
+            if (e.role === "assistant") logo(head, e.provider || live.provider);
+            if (e.role !== "user" && !head.firstChild)
               stateIcon(
                 add(head, "span", ""),
                 e.role === "error" ? "failed" : "text",
@@ -3240,6 +3548,7 @@
           extras = {};
           $("pendingModel").hidden = true;
           if ($("text").value === sentText) $("text").value = "";
+          fitPrompt();
           drafts.delete(current);
           return;
         }

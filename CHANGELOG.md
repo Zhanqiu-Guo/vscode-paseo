@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 — Preview
+
+- Separate the approval menu from effort and speed settings. Show speed tiers inline.
+- Start with a single-line composer, grow it with the draft and show provider logos.
+- Select providers on click or keyboard activation and add an optional Claude cache estimate.
+
 ## 0.6.0 — Preview
 
 - Switch providers on next send, stage model choices during a run and allow dormant session controls.

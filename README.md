@@ -8,11 +8,11 @@ This is an independent, unofficial extension. Paseo and the model providers are 
 
 [User guide](docs/guide.md) · Installation, history, approval modes, references and usage. Screenshots use sample data.
 
-Click the model next to the paperclip. Hover over a provider to browse its models, then click one to select it. Adjust thinking in the same toolbar. Hover over the context ring for token counts or click for usage. Open Workspace tools in Settings for Git diffs, mobile pairing, host registration and schedules.
+Click the model next to the paperclip. Click a provider to browse its models, then click one to select it. Adjust thinking in the same toolbar. Hover over the context ring for token counts or click for usage. Open Workspace tools in Settings for Git diffs, mobile pairing, host registration and schedules.
 
-Confirm a provider handoff on the next send. Click the approval icon or thinking level for mode, effort and supported model controls. Expand Subagents to inspect activity, delegate tasks or set routing preferences.
+Confirm a provider handoff on the next send. Click the approval icon for permissions. Click the effort level for thinking and speed controls. Expand Subagents to inspect activity, delegate tasks or set routing preferences.
 
-![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Effort](docs/images/mode-dark.png) ![Subagents](docs/images/workers-light.png)
+![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Speed](docs/images/speed-dark.png) ![Subagents](docs/images/workers-light.png)
 
 ## Try the alpha
 
@@ -39,3 +39,6 @@ The extension invokes the installed CLI directly. It requests session metadata f
 With Node.js 22.22+ and npm, run `npm ci --ignore-scripts`, `npm test` and `npm run package`. See [Contributing](CONTRIBUTING.md) for testing and release instructions.
 
 MIT licensed. Thanks to [Paseo](https://github.com/getpaseo/paseo) for the CLI.
+
+
+Provider logos are bundled locally from [Lobe Icons](https://github.com/lobehub/lobe-icons). See the [license](assets/PROVIDER_ICONS_LICENSE.txt).

@@ -4,7 +4,7 @@
 
 ## Install and upgrade
 
-Connect to the host that runs Paseo. In a trusted workspace check `node -v`, `paseo status` and `paseo provider ls`. Use Node 22.22+ with the npm CLI and its SDK. Download a [VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases), run **Extensions: Install from VSIX…** and confirm installation on the SSH host. If the VSIX is on the remote machine, run `code --install-extension /path/to/vscode-paseo-0.6.0.vsix` there. Upgrade 0.2 in place. Disable the old prototype `local-tools.paseo-sidebar` if installed. Save drafts before **Developer: Reload Window**.
+Connect to the host that runs Paseo. In a trusted workspace check `node -v`, `paseo status` and `paseo provider ls`. Use Node 22.22+ with the npm CLI and its SDK. Download a [VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases), run **Extensions: Install from VSIX…** and confirm installation on the SSH host. If the VSIX is on the remote machine, run `code --install-extension /path/to/vscode-paseo-0.6.1.vsix` there. Upgrade 0.2 in place. Disable the old prototype `local-tools.paseo-sidebar` if installed. Save drafts before **Developer: Reload Window**.
 
 ## Start a session
 
@@ -23,7 +23,7 @@ If Antigravity is missing, run `paseo provider diagnostic antigravity` and `pase
 
 Expand a group or an individual Read or Bash row to inspect reported commands, outputs and errors. A check means completed, a cross means failed, a slash means canceled and a clock means running. Text has a gray lines icon. Long output is truncated in the middle. Collapse tools summarizes all groups. Expand tools opens the details. Check for sensitive output before sharing screenshots.
 
-Click the model next to the paperclip. Hover over or click a provider on the left, search its models and select one on the right. Escape closes the picker. Click the adjacent thinking level to change it. Replies use the reported message model when available, falling back to the session model or provider. Idle and dormant sessions can change models within a provider. Thinking options depend on the model. Auto uses the provider default. Hover over the context ring for token counts or click for usage. A dashed ring means no data yet.
+Click the model next to the paperclip. Click a provider on the left, search its models and select one on the right. Escape closes the picker. Click the adjacent thinking level to change it. Replies use the reported message model when available, falling back to the session model or provider. Idle and dormant sessions can change models within a provider. Thinking options depend on the model. Auto uses the provider default. Hover over the context ring for token counts or click for usage. A dashed ring means no data yet.
 
 The microphone opens editor dictation with VS Code speech support. Review the temporary editor and choose Insert into draft before sending. Git changes opens a repository diff through VS Code Git, including your own edits.
 
@@ -35,9 +35,17 @@ Schedules lists jobs on this daemon. Pause, resume, run once or delete a job. To
 
 Choose another provider and model in the existing chat. Click the Next turn chip to cancel. The current run continues until it ends. Switching chats clears the selection. Confirm the target, mode and folder on the next send. Paseo keeps the session ID and passes context to the new provider. This can stop native subtasks and does not guarantee a verbatim copy of all history. Check the active model and transcript before retrying an uncertain delivery.
 
-Click the approval icon or effort label. Shift+Tab cycles modes. A selects automatic effort and the dots select model-specific levels. Fast and Ultracode are independent controls. Some models offer a speed selector. Availability comes from the host and costs may vary.
+Click the approval icon to manage permissions. Click the effort label to adjust model settings. Shift+Tab cycles modes. A selects automatic effort and the dots select model-specific levels. Fast and Ultracode are independent controls. Some models offer inline speed buttons. Availability comes from the host and costs may vary.
 
 While visible, home refreshes about every 15 seconds. Sessions follow new events and refresh metadata about every 20 seconds. Settings → Reconnect reloads provider discovery. Bookmark a session to pin it and use the home bookmark to filter history. Bookmarks are local to VS Code and keyed by host.
+
+## Composer and cache timing
+
+The prompt starts at one line and grows with the text. Click a provider or press Enter to browse its models. Hover and keyboard focus alone keep the current list.
+
+After a recent Claude reply the toolbar may show `≈4m`. Hover for an estimated countdown or click for usage. Choose five minutes, one hour or Off under Claude cache estimate. This local timer uses the latest identifiable Claude reply. It does not change server caching or send keepalive requests. Paseo does not report an exact expiration time, so a cache hit is not guaranteed. See [Claude prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+
+![Model settings](images/effort-light.png) ![Speed](images/speed-dark.png)
 
 ## Subagents
 

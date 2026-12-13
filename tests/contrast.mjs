@@ -145,6 +145,18 @@ const options = {
 await send(data);
 await send({ catalog: "codex", options });
 await verify("start");
+assert.equal(
+  await p.locator("#choose svg").getAttribute("data-vendor"),
+  "openai",
+);
+const promptHeight = async () =>
+  (await p.locator("#text").boundingBox()).height;
+const initialHeight = await promptHeight();
+assert.ok(initialHeight < 46);
+await p.fill("#text", "First\nSecond\nThird");
+assert.ok((await promptHeight()) > initialHeight + 30);
+await p.fill("#text", "");
+assert.equal(await promptHeight(), initialHeight);
 await p.fill("#text", "keep my draft");
 await send({ ...data, manual: false });
 assert.equal(await p.inputValue("#text"), "keep my draft");
@@ -153,6 +165,16 @@ await p.fill("#text", "");
 p.setDefaultTimeout(3500);
 await p.click("#choose");
 await p.hover('[data-provider="claude"]');
+assert.equal(
+  await p.getAttribute('[data-provider="codex"]', "aria-pressed"),
+  "true",
+);
+await p.focus('[data-provider="claude"]');
+assert.equal(
+  await p.getAttribute('[data-provider="claude"]', "aria-pressed"),
+  "false",
+);
+await p.click('[data-provider="claude"]');
 assert.equal(await p.evaluate(() => window.sent.at(-1).preview), true);
 await send({
   catalog: "claude",
@@ -167,6 +189,10 @@ await send({
 });
 assert.equal(await p.inputValue("#provider"), "codex");
 await verify("picker");
+await p.click("#choose span");
+assert.ok(await p.isHidden("#picker"));
+await p.click("#choose .vendorLogo");
+await p.click('[data-provider="claude"]');
 assert.ok(
   await p.evaluate(
     () =>
@@ -232,6 +258,7 @@ await send({
   meta: {
     ...options,
     provider: "claude",
+    lastReplyAt: new Date(Date.now() - 65000).toISOString(),
     model: "opus",
     models: [
       {
@@ -269,10 +296,86 @@ await send({
 });
 await p.click("#permission");
 await verify("mode");
+assert.equal(await p.innerText("#cache"), "≈4m");
+assert.ok(await p.isHidden("#strength"));
+assert.ok(await p.isHidden("#switches"));
+assert.ok(
+  (await p.locator("#options").boundingBox()).width <
+    (await p.locator("#compose").boundingBox()).width,
+);
+await p.click("#effort");
+assert.ok(await p.isHidden("#modes"));
+assert.ok(await p.isVisible("#strength"));
+await verify("effort");
+for (const width of [260, 320, 460]) {
+  await p.setViewportSize({ width, height: 600 });
+  assert.ok(
+    await p.evaluate(() => {
+      const bar = document.querySelector("#toolbar");
+      return (
+        bar.scrollWidth <= bar.clientWidth &&
+        document.querySelector("#choose span").clientWidth > 18
+      );
+    }),
+  );
+}
+await p.setViewportSize({ width: 345, height: 720 });
+assert.equal(
+  await p.evaluate(
+    () => getComputedStyle(document.getElementById("cache")).display,
+  ),
+  "flex",
+);
 await p.click('#switches button[aria-label="Fast"]');
 assert.equal(await p.evaluate(() => window.sent.at(-1).extras.fast_mode), true);
 await send({ ...data, id: "x", meta: options });
 
+assert.ok(await p.isHidden("#cache"));
+await send({
+  ...data,
+  id: "x",
+  meta: {
+    ...options,
+    controls: [
+      {
+        key: "service_tier",
+        type: "select",
+        label: "Speed",
+        value: "default",
+        choices: ["Default", "Flex", "Priority"].map((label) => ({
+          label,
+          value: label.toLowerCase(),
+        })),
+      },
+    ],
+  },
+});
+await p.click("#effort");
+assert.equal(await p.locator("#switches select").count(), 0);
+await verify("speed");
+for (const width of [260, 320, 460]) {
+  await p.setViewportSize({ width, height: 600 });
+  const inline = await p.evaluate(() => {
+    const r = document.querySelector(".speed");
+    const center = (el) => {
+      const b = el.getBoundingClientRect();
+      return b.top + b.height / 2;
+    };
+    return [...r.querySelectorAll("span,button")].every(
+      (el) =>
+        Math.abs(center(el) - center(r)) < 2 &&
+        el.scrollWidth <= el.clientWidth + 1,
+    );
+  });
+  assert.ok(inline, "Speed must fit in one row at " + width);
+}
+await p.setViewportSize({ width: 345, height: 720 });
+await p.click('#switches button[title="Priority"]');
+assert.equal(
+  await p.evaluate(() => window.sent.at(-1).extras.service_tier),
+  "priority",
+);
+await send({ ...data, id: "x", meta: options });
 assert.match(await p.innerText(".assistant strong"), /GPT-5.5/);
 await p.click("#choose");
 assert.equal(await p.locator("#vendors button").count(), 3);
@@ -281,6 +384,16 @@ assert.ok(await p.isHidden("#picker"));
 await send({ id: "x", activity: "running" });
 await p.click("#choose");
 await p.hover('[data-provider="claude"]');
+assert.equal(
+  await p.getAttribute('[data-provider="codex"]', "aria-pressed"),
+  "true",
+);
+await p.focus('[data-provider="claude"]');
+assert.equal(
+  await p.getAttribute('[data-provider="claude"]', "aria-pressed"),
+  "false",
+);
+await p.click('[data-provider="claude"]');
 await send({
   catalog: "claude",
   preview: true,
@@ -464,6 +577,24 @@ await send({
 });
 assert.equal(await p.getAttribute("#meter", "data-unknown"), "true");
 assert.match(await p.getAttribute("#meter", "title"), /model limit/);
+await send({
+  ...data,
+  id: "x",
+  meta: {
+    ...options,
+    provider: "claude",
+    lastReplyAt: new Date(Date.now() - 360000).toISOString(),
+  },
+});
+assert.ok(await p.isHidden("#cache"));
+await p.click("#settings");
+await p.selectOption("#cacheWindow", "60");
+await p.click("#close");
+assert.ok(await p.isVisible("#cache"));
+await p.click("#settings");
+await p.selectOption("#cacheWindow", "0");
+await p.click("#close");
+assert.ok(await p.isHidden("#cache"));
 await p.click("#rename");
 assert.deepEqual(
   await p.evaluate(() => [window.sent.at(-1).type, window.sent.at(-1).id]),
