@@ -19,6 +19,16 @@ export function choices(rows: any[]) {
       })),
     }));
 }
+export function canChange(a: any) {
+  return (
+    !!a &&
+    ["closed", "idle"].includes(a.status) &&
+    !a.activeTurn &&
+    !a.nextTurnPending &&
+    !a.pendingPermissions?.length &&
+    !a.archivedAt
+  );
+}
 export async function changeAgent(
   driver: any,
   id: string,
@@ -30,8 +40,8 @@ export async function changeAgent(
     !current ||
     current.id !== id ||
     current.provider !== change.provider ||
-    current.model !== change.model ||
-    current.status !== "idle"
+    (current.model ?? null) !== (change.model ?? null) ||
+    !canChange(current)
   )
     throw Error("Session changed or busy");
   const expected = { expectedProvider: current.provider };
@@ -50,4 +60,35 @@ export async function changeAgent(
       throw Error("Unsupported thinking level");
     await driver.setAgentThinkingOption(id, change.value || null, expected);
   } else throw Error("Invalid control");
+}
+
+export type Extras = Record<string, string | boolean>;
+export function controls(data: any) {
+  return (data.controls || [])
+    .filter((c: any) =>
+      ["fast_mode", "service_tier", "ultracode", "ultrafast"].includes(c.key),
+    )
+    .map((c: any) => ({
+      key: c.key,
+      label: c.label,
+      type: c.type,
+      description: c.description,
+      choices: c.choices,
+      value:
+        data.options?.[c.key] ??
+        c.defaultValue ??
+        (c.type === "toggle" ? false : "default"),
+    }));
+}
+export function verifyExtras(data: any, values: Extras) {
+  for (const [key, value] of Object.entries(values)) {
+    const c = controls(data).find((x: any) => x.key === key);
+    if (
+      !c ||
+      !(c.type === "toggle"
+        ? typeof value === "boolean"
+        : c.choices?.some((x: any) => x.value === value))
+    )
+      throw Error("Unsupported model option");
+  }
 }

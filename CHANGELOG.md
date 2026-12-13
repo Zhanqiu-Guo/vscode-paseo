@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Preview
+
+- Switch providers on next send, stage model choices during a run and allow dormant session controls.
+- Add direct subagent delegation, workspace routing preferences and expandable child activity.
+- Combine mode, effort and provider-specific Fast, Ultracode or speed controls.
+- Refresh sessions automatically, pin bookmarks and move manual reconnection to Settings.
+
 ## 0.5.1 — Preview
 
 - Browse providers and search their models in one two-column picker.

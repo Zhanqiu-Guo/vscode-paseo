@@ -1342,13 +1342,195 @@
           grid-template-columns: 38% 1fr;
         }
       }
+      #bookmark[aria-pressed="true"] svg {
+        fill: currentColor;
+        color: var(--accent);
+      }
+      #effort {
+        padding: 0;
+        border: 0;
+        border-left: 1px solid var(--line);
+        background: transparent;
+      }
+      #workers {
+        flex: none;
+        font-size: 12px;
+        max-height: 30vh;
+        overflow: auto;
+        color: var(--muted);
+      }
+      #workers .state {
+        vertical-align: middle;
+      }
+      #workers summary {
+        cursor: pointer;
+        padding: 5px 3px;
+        overflow-wrap: anywhere;
+      }
+      #workers > div {
+        justify-content: space-between;
+        padding: 4px 0;
+      }
+      #jobs details {
+        border-top: 1px solid var(--line);
+        padding: 5px 0;
+        color: var(--fg);
+      }
+      #jobs pre {
+        white-space: pre-wrap;
+        max-height: 160px;
+        overflow: auto;
+        overflow-wrap: anywhere;
+      }
+      #jobs small {
+        display: block;
+        margin: 3px;
+        overflow-wrap: anywhere;
+      }
+      #pendingModel {
+        background: var(--soft);
+        color: var(--accent);
+        font-size: 11px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+      }
+      #options {
+        position: absolute;
+        bottom: calc(100% + 7px);
+        right: 0;
+        width: min(100%, 410px);
+        background: var(--surface);
+        color: var(--fg);
+        box-shadow: 0 8px 34px #0003;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        max-height: calc(100vh - 200px);
+        overflow: auto;
+        z-index: 6;
+        padding: 5px;
+      }
+      #modeHeader,
+      #strength:not([hidden]),
+      #switches > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px;
+        gap: 4px;
+        font-size: 12px;
+      }
+      #modeHeader {
+        color: var(--muted);
+      }
+      #modes button {
+        display: grid;
+        grid-template-columns: 22px 1fr 14px;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        line-height: 1.35;
+        padding: 7px;
+        width: 100%;
+        text-align: left;
+        white-space: normal;
+        color: var(--fg);
+        background: none;
+        border: 0;
+        border-radius: 7px;
+      }
+      #modes button:hover {
+        background: var(--soft);
+      }
+      #modes small {
+        display: block;
+        color: var(--muted);
+        margin-top: 2px;
+        font-size: 11px;
+      }
+      #modes button[aria-pressed="true"],
+      #modes button[aria-pressed="true"] small {
+        background: var(--primary);
+        color: var(--onPrimary);
+      }
+      #strength {
+        border-top: 1px solid var(--line);
+        margin-top: 5px;
+      }
+      #strength > div {
+        border-radius: 16px;
+        gap: 0;
+        background: var(--bg);
+        padding: 2px;
+      }
+      #strength button {
+        width: 18px;
+        height: 19px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        color: var(--muted);
+        font-size: 10px;
+        background: transparent;
+      }
+      #strength button:empty:after {
+        content: "";
+        display: block;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        margin: auto;
+      }
+      #strength button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--onPrimary);
+      }
+      #strength button:hover {
+        outline: 1px solid var(--accent);
+      }
+      #switches button {
+        width: 34px;
+        height: 19px;
+        border-radius: 12px;
+        background: var(--bg);
+        padding: 2px;
+        border: 1px solid var(--edge);
+        color: var(--muted);
+      }
+      #switches button:after {
+        content: "";
+        display: block;
+        border-radius: 50%;
+        width: 13px;
+        height: 13px;
+        background: currentColor;
+      }
+      #switches button[aria-checked="true"] {
+        background: var(--primary);
+        color: var(--onPrimary);
+      }
+      #switches button[aria-checked="true"]:after {
+        margin-left: auto;
+      }
+      #switches select {
+        max-width: 55%;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      @media (max-height: 410px) {
+        #options {
+          bottom: 44px;
+          max-height: 65vh;
+        }
+      }
     </style>
   </head>
   <body class="off">
     <header>
       <span id="brand">Paseo</span><button id="rename" hidden></button
       ><small id="running"></small><button id="history"></button
-      ><button id="usage"></button><button id="refresh"></button
+      ><button id="usage"></button><button id="bookmark"></button
       ><button id="settings"></button><button id="new"></button>
     </header>
 
@@ -1369,6 +1551,11 @@
       </div>
       <section id="recents"></section>
     </section>
+    <details id="workers" hidden>
+      <summary id="workerTitle"></summary>
+      <div><button id="delegate"></button><button id="policy"></button></div>
+      <section id="jobs"></section>
+    </details>
     <div id="chatBar" hidden>
       <small id="pageState" role="status"></small
       ><button id="fold" hidden></button>
@@ -1376,6 +1563,7 @@
     <main id="messages" tabindex="0" hidden></main>
     <aside id="requests" hidden></aside>
     <small id="error" role="alert"></small>
+    <button id="pendingModel" hidden></button>
     <section id="compose">
       <textarea
         id="text"
@@ -1393,10 +1581,7 @@
             aria-controls="picker"
             disabled
           ></button>
-          <label id="effort" hidden
-            ><span id="level"></span
-            ><select id="thinking" aria-label="Thinking"></select
-          ></label>
+          <button id="effort" hidden><span id="level"></span></button>
         </span>
         <button id="meter">
           <svg viewBox="0 0 28 28" aria-hidden="true">
@@ -1412,11 +1597,18 @@
           ><span></span>
         </button>
         <button id="diff"></button><button id="voice"></button>
-        <label id="permission"
-          ><svg viewBox="0 0 24 24" aria-hidden="true"><path id="shield" /></svg
-          ><select id="mode" aria-label="Approval mode"></select
-        ></label>
+        <button id="permission">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="shield" /></svg>
+        </button>
         <button id="send" disabled></button>
+      </section>
+      <section id="options" hidden role="dialog">
+        <div id="modeHeader">
+          <strong id="modeTitle"></strong><small>Shift + Tab</small>
+        </div>
+        <section id="modes"></section>
+        <section id="strength"></section>
+        <section id="switches"></section>
       </section>
       <section id="picker" role="dialog" hidden>
         <input id="modelQuery" type="search" autocomplete="off" />
@@ -1426,7 +1618,9 @@
         </section>
       </section>
       <section hidden>
-        <select id="provider"></select
+        <select id="thinking" aria-label="Thinking"></select
+        ><select id="mode" aria-label="Approval mode"></select
+        ><select id="provider"></select
         ><select id="model"></select>
       </section>
     </section>
@@ -1440,6 +1634,9 @@
         <input id="search" type="search" /><label
           ><input type="checkbox" id="scope" /><span id="all"></span
         ></label>
+        <label
+          ><input type="checkbox" id="savedOnly" /><span id="savedText"></span
+        ></label>
         <section id="results"></section>
       </section>
       <section id="usagePage">
@@ -1449,7 +1646,8 @@
       <section id="settingsPage">
         <h3 id="actionsTitle"></h3>
         <section id="features">
-          <button id="pair"></button><button id="hosts"></button
+          <button id="refresh"></button><button id="rules"></button
+          ><button id="pair"></button><button id="hosts"></button
           ><button id="schedules"></button><button id="review"></button>
         </section>
         <h3 id="folderTitle"></h3>
@@ -1481,7 +1679,7 @@
       $("text").placeholder = tr("Ask about your project…", "输入任务或追问…");
       $("all").textContent = tr("All projects", "所有项目");
 
-      $("refresh").textContent = tr("Refresh", "刷新");
+      $("refresh").textContent = tr("Reconnect", "重新连接");
       let current = "",
         ready = false,
         busy = false,
@@ -1496,7 +1694,326 @@
         meta = {},
         account = null,
         active,
-        sessionPath = "";
+        sessionPath = "",
+        live = {},
+        next = null,
+        extras = {},
+        bookmarks = new Set(),
+        policy = { mode: "off" },
+        jobTimer;
+      function clearNext() {
+        next = null;
+        extras = {};
+        meta = live;
+        selectors();
+        controlState();
+      }
+      $("pendingModel").onclick = () => {
+        if (!busy) clearNext();
+      };
+      $("savedText").textContent = tr("Bookmarks only", "仅看收藏");
+      $("savedOnly").onchange = () => {
+        mark();
+        historyList();
+      };
+      function mark() {
+        const saved = bookmarks.has(current);
+        $("bookmark").setAttribute(
+          "aria-pressed",
+          String(saved || (!current && $("savedOnly").checked)),
+        );
+        $("bookmark").title = current
+          ? saved
+            ? tr("Remove bookmark", "取消收藏")
+            : tr("Bookmark session", "收藏会话")
+          : tr("Bookmarks", "收藏夹");
+        $("bookmark").setAttribute("aria-label", $("bookmark").title);
+      }
+      $("bookmark").onclick = () => {
+        if (current) api.postMessage({ type: "bookmark", id: current });
+        else {
+          $("savedOnly").checked = true;
+          $("search").value = "";
+          if ($("drawer").hidden || $("historyPage").hidden)
+            $("history").click();
+          historyList();
+          mark();
+        }
+      };
+      $("modeTitle").textContent = tr("Mode", "权限模式");
+      const panelOptions = $("options");
+      function closeOptions() {
+        panelOptions.hidden = true;
+      }
+      function toggleOptions() {
+        if (!panelOptions.hidden) {
+          closeOptions();
+          return;
+        }
+        closePicker();
+        panelOptions.hidden = false;
+        if ((!current || next) && !meta.controls)
+          api.postMessage({
+            type: "controls",
+            id: current,
+            model: $("model").value,
+            provider: providerId(),
+          });
+        renderOptions();
+      }
+      $("permission").onclick = $("effort").onclick = toggleOptions;
+      document.addEventListener("pointerdown", (e) => {
+        if (
+          !panelOptions.contains(e.target) &&
+          !e.target.closest("#effort,#permission")
+        )
+          closeOptions();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !panelOptions.hidden) {
+          closeOptions();
+          $("text").focus();
+        }
+        if (
+          e.key === "Tab" &&
+          e.shiftKey &&
+          !busy &&
+          (e.target === $("text") || panelOptions.contains(e.target))
+        ) {
+          e.preventDefault();
+          const mode = $("mode");
+          if (mode.options.length > 1) {
+            mode.selectedIndex = (mode.selectedIndex + 1) % mode.options.length;
+            mode.onchange();
+          }
+        }
+      });
+      function renderOptions() {
+        const box = $("modes"),
+          mode = $("mode"),
+          effort = $("thinking");
+        box.replaceChildren();
+        for (const x of meta.modes || []) {
+          const b = add(box, "button", "");
+          b.disabled = busy;
+          const on = x.id === mode.value;
+          b.setAttribute("aria-pressed", String(on));
+          add(
+            b,
+            "span",
+            /auto/i.test(x.id)
+              ? "ϟ"
+              : /plan/i.test(x.id)
+                ? "◇"
+                : /edit/i.test(x.id)
+                  ? "‹/›"
+                  : /bypass|full/i.test(x.id)
+                    ? "△"
+                    : "◉",
+          );
+          const label = add(b, "section", x.label || x.id);
+          if (x.description) add(label, "small", x.description);
+          add(b, "span", on ? "✓" : "");
+          b.onclick = () => {
+            closeOptions();
+            if (!on) {
+              mode.value = x.id;
+              mode.onchange();
+            }
+          };
+        }
+        const row = $("strength");
+        row.replaceChildren();
+        row.hidden = effort.hidden;
+        if (!row.hidden) {
+          add(
+            row,
+            "span",
+            tr("Effort", "思考强度") +
+              " · " +
+              (effort.selectedOptions[0]?.textContent || ""),
+          );
+          const bar = add(row, "div", "");
+          for (const option of effort.options) {
+            const b = add(bar, "button", option.value ? "" : "A");
+            b.title = option.textContent;
+            b.disabled = effort.disabled;
+            b.setAttribute("aria-label", b.title);
+            b.setAttribute("aria-pressed", String(option.selected));
+            b.onclick = () => {
+              if (option.selected) return;
+              effort.value = option.value;
+              effort.onchange();
+            };
+          }
+        }
+        const switches = $("switches");
+        switches.replaceChildren();
+        for (const c of meta.controls || []) {
+          const r = add(switches, "div", "");
+          r.title = c.description || "";
+          add(r, "span", c.label);
+          const value = extras[c.key] ?? c.value;
+          const set = (v) => {
+            extras[c.key] = v;
+            if (current && !next) {
+              closeOptions();
+              request("extras");
+            } else renderOptions();
+          };
+          const disabled =
+            busy ||
+            !!(current && !next && !["idle", "closed"].includes(active.status));
+          if (c.type === "toggle") {
+            const b = add(r, "button", "");
+            b.setAttribute("role", "switch");
+            b.setAttribute("aria-label", c.label);
+            b.setAttribute("aria-checked", String(!!value));
+            b.disabled = disabled;
+            b.onclick = () => set(!value);
+          } else {
+            const menu = add(r, "select", "");
+            menu.setAttribute("aria-label", c.label);
+            for (const x of c.choices || [])
+              menu.add(new Option(x.label, x.value));
+            menu.value = value;
+            menu.disabled = disabled;
+            menu.onchange = () => set(menu.value);
+          }
+        }
+        if ((!current || next) && !meta.controls)
+          add(switches, "small", tr("Loading model options…", "加载模型选项…"));
+      }
+      const workerLabel = tr("Subagents", "子任务");
+      $("workerTitle").textContent = workerLabel;
+      $("delegate").textContent = tr("+ Delegate", "＋ 委派任务");
+      $("rules").textContent = tr("Subagent routing", "子任务调度");
+      $("policy").onclick = $("rules").onclick = () =>
+        api.postMessage({ type: "policy" });
+      function policyLabel() {
+        const name = policy.mode[0].toUpperCase() + policy.mode.slice(1);
+        $("policy").textContent = tr("Routing · ", "调度 · ") + name;
+        $("rules").textContent = tr("Subagents · ", "子任务 · ") + name;
+      }
+      policyLabel();
+      $("delegate").onclick = () => {
+        if (current && !busy) {
+          $("delegate").disabled = true;
+          api.postMessage({ type: "delegate", id: current });
+        }
+      };
+      function loadJobs() {
+        clearTimeout(jobTimer);
+        if (current && $("workers").open && !document.hidden)
+          api.postMessage({ type: "children", id: current });
+      }
+      $("workers").ontoggle = loadJobs;
+      document.addEventListener("visibilitychange", loadJobs);
+      function showJobs(m) {
+        if (m.created) {
+          loadJobs();
+          return;
+        }
+        const box = $("jobs");
+        const unavailable = tr("Activity unavailable", "暂时无法获取活动");
+        if (m.child) {
+          const row = [...box.querySelectorAll("details")].find(
+            (x) => x.dataset.key === String(!!m.native) + m.child,
+          );
+          if (row)
+            row.querySelector("pre").textContent =
+              m.lines?.join("\n\n") ||
+              (m.childrenError ? unavailable : tr("No events yet", "尚无事件"));
+          return;
+        }
+        if (!$("workers").open) return;
+        clearTimeout(jobTimer);
+        jobTimer = setTimeout(loadJobs, 6500);
+        if (m.childrenError) {
+          box.textContent = unavailable;
+          return;
+        }
+        $("workerTitle").textContent = workerLabel + " · " + m.children.length;
+        const old = new Map(
+          [...box.querySelectorAll("details")].map((x) => [x.dataset.key, x]),
+        );
+        const fragment = document.createDocumentFragment();
+        if (!m.children.length)
+          add(fragment, "small", tr("No subtasks reported", "暂无子任务"));
+        if (m.partial)
+          add(fragment, "small", tr("Partial list", "列表可能不完整"));
+        for (const child of m.children) {
+          const key = String(!!child.native) + child.id;
+          let row = old.get(key);
+          const load = () =>
+            api.postMessage({
+              type: "activity",
+              id: current,
+              child: child.id,
+              native: child.native,
+            });
+          if (!row) {
+            row = add(fragment, "details", "");
+            row.dataset.key = key;
+            add(row, "summary", "");
+            add(row, "small", "");
+            if (!child.native && rows.some((a) => a.id === child.id)) {
+              const open = add(row, "button", tr("Open session", "打开会话"));
+              open.onclick = () => choose(child.id);
+            }
+            add(row, "pre", tr("Loading…", "加载中…"));
+            row.ontoggle = () => {
+              if (row.open && row.isConnected) load();
+            };
+          } else {
+            fragment.append(row);
+            if (
+              row.open &&
+              (row.dataset.updated !== child.updated ||
+                child.status === "running")
+            )
+              load();
+          }
+          row.dataset.updated = child.updated;
+          const status = child.permissions
+            ? tr("Approval", "待审批")
+            : child.status;
+          const summary = row.querySelector("summary");
+          summary.replaceChildren();
+          const icon = child.permissions
+            ? "running"
+            : { idle: "completed", closed: "canceled", error: "failed" }[
+                child.status
+              ] || child.status;
+          if (states[icon]) stateIcon(add(summary, "span", ""), icon);
+          add(summary, "span", " " + [status, child.title].join(" · "));
+          const elapsed = Math.round(
+            ((status === "running" ? Date.now() : Date.parse(child.updated)) -
+              Date.parse(child.started)) /
+              1000,
+          );
+          const stats = [
+            child.model || child.provider,
+            child.subtitle,
+            Number.isFinite(elapsed) ? Math.max(0, elapsed) + "s" : null,
+            Number.isFinite(child.used)
+              ? tr("Context ", "上下文 ") +
+                fmt(child.used) +
+                "/" +
+                fmt(child.max)
+              : null,
+            Number.isFinite(child.input) || Number.isFinite(child.output)
+              ? "↑" + fmt(child.input) + " ↓" + fmt(child.output) + " tokens"
+              : null,
+            Number.isFinite(child.cost) ? "$" + child.cost.toFixed(3) : null,
+          ];
+          row.querySelector("small").textContent = stats
+            .filter(Boolean)
+            .join(" · ");
+        }
+        box.replaceChildren(fragment);
+      }
+
       const save = () => api.setState?.(prefs);
       const icons = {
         rename: "M14 5l5 5 M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15z",
@@ -1508,8 +2025,7 @@
         settings:
           "M3 6h5m4 0h9M3 18h10m4 0h4 M8 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
         new: "M5 12h14M12 5v14",
-        refresh:
-          "M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-15-2M4 14a8 8 0 0 0 15 2",
+        bookmark: "M6 3h12v18l-6-4-6 4z",
         pick: "M8 12l7-7a4 4 0 0 1 6 6L11 21A6 6 0 0 1 3 13L14 2M7 15l10-10",
       };
       for (const [k, label] of Object.entries({
@@ -1520,7 +2036,7 @@
         usage: tr("Usage", "用量"),
         settings: tr("Settings", "设置"),
         new: fresh,
-        refresh: tr("Refresh", "刷新"),
+        bookmark: tr("Bookmark", "收藏会话"),
         pick: tr("Attach file reference", "引用文件"),
       })) {
         $(k).title = label;
@@ -1791,14 +2307,22 @@
         for (const key of ["recents", "results"]) {
           const box = $(key);
           box.replaceChildren();
+          const sorted = rows
+            .slice()
+            .sort(
+              (a, b) =>
+                Number(bookmarks.has(b.id)) - Number(bookmarks.has(a.id)),
+            );
           const items =
             key === "recents"
-              ? rows.slice(0, 4)
-              : rows.filter((a) =>
-                  [a.name, a.provider, a.cwd]
-                    .join(" ")
-                    .toLowerCase()
-                    .includes(query),
+              ? sorted.slice(0, 4)
+              : sorted.filter(
+                  (a) =>
+                    (!$("savedOnly").checked || bookmarks.has(a.id)) &&
+                    [a.name, a.provider, a.cwd]
+                      .join(" ")
+                      .toLowerCase()
+                      .includes(query),
                 );
           if (!items.length)
             add(box, "small", tr("No matching sessions", "暂无匹配会话"));
@@ -1807,7 +2331,7 @@
             b.className = "row";
             b.dataset.status = a.status;
             b.onclick = () => choose(a.id);
-            add(b, "span", a.name);
+            add(b, "span", (bookmarks.has(a.id) ? "★ " : "") + a.name);
             add(
               b,
               "small",
@@ -1849,16 +2373,16 @@
           : $("provider").value;
       }
       function speaker(e, head) {
-        const id = e.model || meta.model;
+        const id = e.model || live.model;
         if (head && !e.model && id)
           head.title = tr(
             "Session model · message model unavailable",
             "会话模型 · 此消息未提供独立的模型信息",
           );
         return (
-          meta.models?.find((x) => x.id === id)?.label ||
+          live.models?.find((x) => x.id === id)?.label ||
           id ||
-          providers.find((p) => p.provider === providerId())?.label ||
+          providers.find((p) => p.provider === live.provider)?.label ||
           providerId() ||
           "Paseo"
         );
@@ -1883,7 +2407,7 @@
           .filter(Boolean)
           .join(" · ");
         modelButton.disabled =
-          busy || !ready || (current ? model.disabled : !providers.length);
+          busy || !ready || (!providers.length && !meta.models?.length);
         $("effort").hidden = thinking.hidden || !thinking.options.length;
         $("level").textContent = thinking.selectedOptions[0]?.textContent || "";
         $("effort").title = thinking.title;
@@ -1916,6 +2440,19 @@
           .join(" · ");
         mode.setAttribute("aria-label", mode.title);
         if (modelButton.disabled) closePicker();
+        $("effort").disabled = busy;
+        $("permission").disabled = busy;
+        $("permission").setAttribute("aria-label", mode.title);
+        $("effort").setAttribute("aria-label", thinking.title || "Effort");
+        $("pendingModel").hidden = !next;
+        $("pendingModel").textContent = next
+          ? tr("Next turn · ", "下一轮 · ") +
+            next.provider +
+            " / " +
+            name +
+            "  ×"
+          : "";
+        if (!$("options").hidden) renderOptions();
       }
       function closePicker() {
         picker.hidden = true;
@@ -1970,8 +2507,57 @@
       function selectModel(info, id) {
         if (busy || modelButton.disabled || picker.hidden) return;
         const changed = browsing !== providerId();
-        if (current && changed) return;
         closePicker();
+        if (current) {
+          const source = live.provider || active.provider?.split("/")[0];
+          if (browsing === source && id === live.model) {
+            clearNext();
+            return;
+          }
+          if (browsing !== source || active.status === "running") {
+            if (!info.modes?.length) {
+              $("error").textContent = tr(
+                "Approval modes unavailable",
+                "无法获取审批模式",
+              );
+              return;
+            }
+            next = {
+              source,
+              sourceModel: live.model,
+              provider: browsing,
+              model: id,
+            };
+            const defaults = providers.find((x) => x.provider === browsing);
+            const safe =
+              info.modes.find(
+                (x) =>
+                  x.id === defaults?.defaultMode &&
+                  x.permissionTier !== "dangerous" &&
+                  !/full|bypass|unrestricted/i.test(x.id),
+              ) ||
+              info.modes.find((x) => x.id === "default") ||
+              info.modes[0];
+            meta = {
+              ...info,
+              model: id,
+              provider: browsing,
+              thinking: null,
+              effectiveThinking: null,
+              mode: browsing === source ? live.mode : safe.id,
+              controls: undefined,
+            };
+            extras = {};
+            selectors();
+            $("text").focus();
+            return;
+          }
+          if (next) clearNext();
+          $("model").value = id;
+          request("model");
+          return;
+        }
+        extras = {};
         if (changed) {
           $("provider").value = browsing;
           meta = info;
@@ -2002,14 +2588,11 @@
         const id = providerId();
         const vendors = $("vendors");
         vendors.replaceChildren();
-        for (const p of current
-          ? [
-              providers.find((p) => p.provider === id) || {
-                provider: id,
-                label: id,
-              },
-            ]
-          : providers) {
+        closeOptions();
+        const available = providers.slice();
+        if (id && !available.some((x) => x.provider === id))
+          available.unshift({ provider: id, label: id });
+        for (const p of available) {
           const b = add(vendors, "button", p.label || p.provider);
           b.dataset.provider = p.provider;
           b.onmouseenter =
@@ -2059,6 +2642,7 @@
 
       function catalog() {
         meta = {};
+        extras = {};
         meter();
         $("thinking").hidden = true;
         $("model").replaceChildren(new Option(tr("Loading…", "加载中…"), ""));
@@ -2070,8 +2654,8 @@
         if (p) api.postMessage({ type: "catalog", provider: p });
         else
           $("error").textContent = tr(
-            "No available providers. Refresh to retry.",
-            "没有可用助手，请刷新。",
+            "No available providers. Reconnect in Settings.",
+            "没有可用助手，请在设置中重新连接。",
           );
       }
       $("provider").onchange = catalog;
@@ -2118,6 +2702,10 @@
       }
       $("mode").onchange = () => {
         syncChip();
+        if (next) {
+          meta.mode = $("mode").value;
+          return;
+        }
         if (current && $("mode").value !== meta.mode) request("mode");
       };
       function thinkingOptions() {
@@ -2151,7 +2739,9 @@
         controlState();
       }
       function controlState() {
-        const frozen = busy || !!(current && active?.status !== "idle");
+        const frozen =
+          busy ||
+          !!(current && !next && !["idle", "closed"].includes(active?.status));
         $("model").disabled = frozen || !meta.models?.length;
         $("thinking").disabled = frozen || $("thinking").options.length < 2;
         syncChip();
@@ -2161,16 +2751,18 @@
           tr("Thinking · ", "推理强度 · ") +
           $("thinking").selectedOptions[0].textContent;
         syncChip();
-        if (current) request("thinking");
+        if (next) meta.thinking = $("thinking").value;
+        else if (current) request("thinking");
       };
       function fmt(n) {
         return Number.isFinite(n) ? n.toLocaleString() : "—";
       }
       function meter() {
-        const modelId = current ? meta.model : $("model").value;
-        const catalogMax = meta.models?.find((x) => x.id === modelId)?.max;
-        const max = current ? (meta.max ?? catalogMax) : catalogMax;
-        const used = current ? meta.used : null;
+        const usage = current ? live : meta;
+        const modelId = current ? usage.model : $("model").value;
+        const catalogMax = usage.models?.find((x) => x.id === modelId)?.max;
+        const max = current ? (usage.max ?? catalogMax) : catalogMax;
+        const used = current ? usage.used : null;
         const pct = max && Number.isFinite(used) ? (100 * used) / max : null;
         const meterButton = $("meter");
         meterButton.dataset.unknown = String(pct === null);
@@ -2190,7 +2782,7 @@
           " / " +
           fmt(max) +
           " tokens" +
-          (current && !meta.max && catalogMax
+          (current && !usage.max && catalogMax
             ? tr(" (model limit)", "（模型标称上限）")
             : "");
         meterButton.setAttribute("aria-label", meterButton.title);
@@ -2199,6 +2791,8 @@
       $("model").onchange = () => {
         if (current) request("model");
         else {
+          meta.controls = undefined;
+          extras = {};
           thinkingOptions();
           meter();
         }
@@ -2216,7 +2810,11 @@
             cached: tr("Cached", "缓存"),
             cost: tr("Cost (USD)", "费用（美元）"),
           }))
-            add(part, "small", title + "  " + fmt(meta[key]));
+            add(
+              part,
+              "small",
+              title + "  " + fmt((current ? live : meta)[key]),
+            );
         add(
           part,
           "small",
@@ -2343,6 +2941,7 @@
         )
           return;
         lock(true);
+        if (type === "send") closeOptions();
         if (type === "send") sentText = $("text").value;
         api.postMessage({
           type,
@@ -2352,7 +2951,11 @@
           thinking: $("thinking").value,
           id: $("sessions").value,
           all: $("scope").checked,
-          provider: $("provider").value,
+          provider: providerId(),
+          ...(type === "send" && next ? { next } : {}),
+          ...(["send", "extras"].includes(type) && Object.keys(extras).length
+            ? { extras }
+            : {}),
           text:
             type === "model" || type === "thinking"
               ? meta.model
@@ -2364,7 +2967,10 @@
         });
       }
       $("scope").onchange = () => request("scope");
-      $("refresh").onclick = () => request("refresh");
+      $("refresh").onclick = () => {
+        closeDrawer();
+        request("refresh");
+      };
       $("sessions").onchange = () => request("select");
       $("send").onclick = () => request($("send").dataset.action);
       $("text").onkeydown = (e) => {
@@ -2532,6 +3138,42 @@
         }
       }
       window.addEventListener("message", ({ data: m }) => {
+        if (m.bookmarks) {
+          bookmarks = new Set(m.bookmarks);
+          if (!m.agents) {
+            mark();
+            historyList();
+            return;
+          }
+        }
+        if (m.policy) {
+          policy = m.policy;
+          policyLabel();
+          if (!m.agents) return;
+        }
+        if (m.cancelled) {
+          lock(false);
+          return;
+        }
+        if (m.controls) {
+          if (
+            m.id === current &&
+            m.provider === providerId() &&
+            m.model === $("model").value
+          ) {
+            meta.controls = m.controls;
+            if (!$("options").hidden) renderOptions();
+          }
+          return;
+        }
+        if (m.delegating === false) {
+          $("delegate").disabled = false;
+          return;
+        }
+        if (m.children || m.created || m.childrenError || m.lines) {
+          if (current === m.id) showJobs(m);
+          return;
+        }
         if (m.older) {
           if (m.id !== current) return;
           reading = false;
@@ -2578,7 +3220,7 @@
           return;
         }
         if (m.catalog) {
-          if (!current) previews.set(m.catalog, m.options);
+          previews.set(m.catalog, m.options);
           if (
             !picker.hidden &&
             browsing === m.catalog &&
@@ -2594,6 +3236,9 @@
           return;
         }
         if (m.sent) {
+          next = null;
+          extras = {};
+          $("pendingModel").hidden = true;
           if ($("text").value === sentText) $("text").value = "";
           drafts.delete(current);
           return;
@@ -2621,7 +3266,7 @@
           return;
         }
         if (m.error === "Mode change cancelled.") {
-          selectors();
+          if (current) selectors();
           lock(false);
           $("error").textContent = tr(
             "Mode change cancelled",
@@ -2630,6 +3275,12 @@
           return;
         }
         if (m.error) {
+          if (m.manual && next) {
+            next = null;
+            extras = {};
+            meta = live;
+            selectors();
+          }
           ready = false;
           updateAction();
           document.body.classList.add("off");
@@ -2655,6 +3306,13 @@
           resetTools();
         }
         if (current !== m.id) {
+          $("workerTitle").textContent = workerLabel;
+          next = null;
+          extras = {};
+          closeOptions();
+          $("workers").open = false;
+          $("jobs").replaceChildren();
+          clearTimeout(jobTimer);
           drafts.set(current, $("text").value);
           $("text").value = drafts.get(m.id) || "";
         }
@@ -2666,6 +3324,8 @@
         $("scope").checked = m.all;
         document.body.classList.remove("off");
         active = agent;
+        mark();
+        $("workers").hidden = !current;
         rows = m.agents
           .slice()
           .sort(
@@ -2698,9 +3358,31 @@
           if (!select.value && providers.length) select.selectedIndex = 0;
         }
         if (current) {
-          meta = m.meta || {};
+          live = m.meta || (m.manual === false && !m.reset ? live : {});
+          if (!live.provider) live.provider = agent?.provider?.split("/")[0];
+          if (
+            next &&
+            (next.source !== live.provider || next.sourceModel !== live.model)
+          ) {
+            next = null;
+            extras = {};
+            $("error").textContent = tr(
+              "Session changed · choose the next model again",
+              "会话已变更，请重新选择下一轮模型",
+            );
+          }
+          if (!next) {
+            meta = live;
+            extras = {};
+          }
           selectors();
-        } else if (m.providers) catalog();
+        } else if (
+          m.providers &&
+          (m.manual !== false ||
+            !meta.modes?.length ||
+            previous !== $("provider").value)
+        )
+          catalog();
         review(m.permissions || []);
         lock(false);
       });

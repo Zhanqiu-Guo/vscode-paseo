@@ -10,7 +10,9 @@
 
 点击附件旁的模型名，悬停浏览供应商并选择模型。点击模型旁的强度可调整思考设置。空闲会话也可以切换。悬停圆环查看上下文，点击打开用量。设置中的「工作区工具」提供 Git 差异、手机配对、主机管理和定时任务。
 
-![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
+跨供应商切换在下一次发送时确认。点击权限图标或思考强度可调整模式、Effort 和当前模型支持的高级选项。在会话中展开「子任务」可查看活动、委派任务或配置调度。
+
+![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Effort](docs/images/mode-dark.png) ![Subagents](docs/images/workers-light.png)
 
 ## 快速开始
 
@@ -19,7 +21,7 @@
 3. 从 Releases 下载 VSIX。在命令面板运行 **Extensions: Install from VSIX…**，选择安装包。使用远程窗口时，确认扩展已安装在 SSH 主机上。
 4. 在活动栏打开 **Paseo**，确认工作目录，选择助手并按 Ctrl+Enter 或 Cmd+Enter 发送。例如「请介绍测试目录的结构，不要改文件」。
 
-新对话使用当前窗口的第一个文件夹。勾选「所有项目」可查看同一服务中其他目录的会话。等任务结束后可在原会话目录中追问。点击「刷新」可发现其他窗口新建的会话。
+新对话使用当前窗口的第一个文件夹。勾选「所有项目」可查看同一服务中其他目录的会话。等任务结束后可在原会话目录中追问。会话列表自动更新。点击书签收藏会话，在历史中筛选收藏。
 
 ## 兼容性与限制
 

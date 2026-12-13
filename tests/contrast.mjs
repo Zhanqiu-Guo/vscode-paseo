@@ -145,6 +145,11 @@ const options = {
 await send(data);
 await send({ catalog: "codex", options });
 await verify("start");
+await p.fill("#text", "keep my draft");
+await send({ ...data, manual: false });
+assert.equal(await p.inputValue("#text"), "keep my draft");
+assert.equal(await p.inputValue("#model"), "m1");
+await p.fill("#text", "");
 p.setDefaultTimeout(3500);
 await p.click("#choose");
 await p.hover('[data-provider="claude"]');
@@ -187,11 +192,120 @@ await send({
   ],
 });
 await verify("chat");
+await p.click("#bookmark");
+assert.equal(await p.evaluate(() => window.sent.at(-1).type), "bookmark");
+await send({ bookmarks: ["x"] });
+assert.equal(await p.getAttribute("#bookmark", "aria-pressed"), "true");
+await p.click("#workerTitle");
+await send({
+  id: "x",
+  children: [
+    {
+      id: "child",
+      provider: "codex",
+      title: "Inspect tests",
+      model: "GPT-5.5",
+      status: "idle",
+      used: 1350,
+      max: 32000,
+      input: 1120,
+      output: 230,
+      started: "2026-01-01T10:00:00Z",
+      updated: "2026-01-01T10:00:12Z",
+    },
+  ],
+});
+await p.click("#jobs summary");
+await p.waitForFunction(() => window.sent.at(-1).type === "activity");
+await send({
+  id: "x",
+  child: "child",
+  native: false,
+  lines: ["Read · src/parse.ts", "No test covers empty files."],
+});
+assert.match(await p.innerText("#jobs"), /No test/);
+await verify("workers");
+await p.click("#workerTitle");
+await send({
+  ...data,
+  id: "x",
+  meta: {
+    ...options,
+    provider: "claude",
+    model: "opus",
+    models: [
+      {
+        id: "opus",
+        label: "Opus 5.5",
+        thinking: ["low", "medium", "high", "xhigh", "max"].map((id) => ({
+          id,
+          label: id[0].toUpperCase() + id.slice(1),
+        })),
+      },
+    ],
+    modes: [
+      {
+        id: "default",
+        label: "Manual",
+        description: "Ask before edits and most commands",
+      },
+      {
+        id: "edit",
+        label: "Accept edits",
+        description: "Apply edits without asking",
+      },
+      { id: "plan", label: "Plan", description: "Explore before editing" },
+      {
+        id: "auto-review",
+        label: "Auto",
+        description: "Review actions automatically",
+      },
+    ],
+    controls: [
+      { key: "fast_mode", label: "Fast", type: "toggle", value: false },
+      { key: "ultracode", label: "Ultracode", type: "toggle", value: true },
+    ],
+  },
+});
+await p.click("#permission");
+await verify("mode");
+await p.click('#switches button[aria-label="Fast"]');
+assert.equal(await p.evaluate(() => window.sent.at(-1).extras.fast_mode), true);
+await send({ ...data, id: "x", meta: options });
+
 assert.match(await p.innerText(".assistant strong"), /GPT-5.5/);
 await p.click("#choose");
-assert.equal(await p.locator("#vendors button").count(), 1);
+assert.equal(await p.locator("#vendors button").count(), 3);
 await p.keyboard.press("Escape");
 assert.ok(await p.isHidden("#picker"));
+await send({ id: "x", activity: "running" });
+await p.click("#choose");
+await p.hover('[data-provider="claude"]');
+await send({
+  catalog: "claude",
+  preview: true,
+  options: {
+    models: [{ id: "opus", label: "Opus" }],
+    modes: [{ id: "default", label: "Manual" }],
+  },
+});
+await p.click("#families button");
+assert.ok(await p.isVisible("#pendingModel"));
+assert.equal(await p.getAttribute("#send", "data-action"), "stop");
+await send({ ...data, id: "x", manual: false, meta: options });
+assert.equal(await p.innerText("#choose"), "Opus");
+await p.fill("#text", "continue");
+await p.click("#send");
+assert.deepEqual(await p.evaluate(() => window.sent.at(-1).next), {
+  source: "codex",
+  sourceModel: "m1",
+  provider: "claude",
+  model: "opus",
+});
+await send({ cancelled: true });
+assert.equal(await p.inputValue("#text"), "continue");
+await p.click("#pendingModel");
+await p.fill("#text", "");
 await send({ id: "x", activity: "running" });
 await send({
   id: "x",
@@ -226,9 +340,9 @@ await p.click(".call[data-status=failed] summary");
 await p.locator(".call").last().scrollIntoViewIfNeeded();
 await verify("tools");
 await p.click("#fold");
-assert.equal(await p.locator("details[open]").count(), 0);
+assert.equal(await p.locator("#messages details[open]").count(), 0);
 await p.click("#fold");
-assert.equal(await p.locator("details[open]").count(), 4);
+assert.equal(await p.locator("#messages details[open]").count(), 4);
 await p.click("#fold");
 await send({ id: "x", activity: "idle" });
 
@@ -318,7 +432,8 @@ assert.equal(
   await p.evaluate(() => window.sent.filter((m) => m.type === "older").length),
   1,
 );
-await p.selectOption("#thinking", "medium");
+await p.click("#effort");
+await p.click('#strength button[title="Medium"]');
 assert.equal(await p.evaluate(() => window.sent.at(-1).thinking), "medium");
 await send({
   ...data,
@@ -353,5 +468,21 @@ await p.click("#rename");
 assert.deepEqual(
   await p.evaluate(() => [window.sent.at(-1).type, window.sent.at(-1).id]),
   ["rename", "x"],
+);
+await send({
+  ...data,
+  id: "x",
+  manual: true,
+  agents: [{ ...data.agents[0], status: "closed" }],
+  meta: {
+    ...options,
+    models: [...options.models, { id: "m2", label: "Switch here" }],
+  },
+});
+await p.click("#choose");
+await p.click("#families button:last-child");
+assert.deepEqual(
+  await p.evaluate(() => [window.sent.at(-1).type, window.sent.at(-1).model]),
+  ["model", "m2"],
 );
 await b.close();

@@ -1,9 +1,10 @@
 // Run with the user's Node and the same SDK version as the installed CLI.
 // Return a minimal projection, never the entire agent or provider snapshot.
 import { createRequire } from "node:module";
-import { realpathSync } from "node:fs";
+import { perform } from "./orchestration";
+import { realpathSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { choices, changeAgent } from "./modelControls";
+import { choices, changeAgent, controls } from "./modelControls";
 async function main() {
   const [file, listen, id, patch] = process.argv.slice(2);
   const from = createRequire(realpathSync(file));
@@ -27,6 +28,15 @@ async function main() {
     });
     try {
       await driver.connect();
+      if (patch === "action") {
+        const action = JSON.parse(readFileSync(0, "utf8"));
+        console.log(
+          JSON.stringify(
+            await perform(driver, createPaseoApi(driver), id, action),
+          ),
+        );
+        return;
+      }
       const a = (await driver.fetchAgent({ agentId: id }))?.agent;
       const models = choices(
         (await createPaseoApi(driver).providers.listModels(a.provider)).models,
@@ -92,6 +102,7 @@ async function main() {
         output,
         cached,
         cost,
+        controls: controls(a),
         mode: a.currentModeId,
         model: a.model,
         thinking: a.thinkingOptionId,

@@ -1,3 +1,5 @@
+import { defaultPolicy, delegationPrompt, Policy } from "./orchestration";
+import { configure, delegate } from "./delegation";
 import { History } from "./history";
 import { manage, dictate, ScheduleDraft } from "./features";
 import { locate, canonical } from "./files";
@@ -29,6 +31,15 @@ type Message = {
   thinking?: string;
   force?: boolean;
   preview?: boolean;
+  extras?: import("./modelControls").Extras;
+  child?: string;
+  native?: boolean;
+  next?: {
+    provider: string;
+    model: string;
+    source: string;
+    sourceModel?: string | null;
+  };
 };
 function validateModel(meta: Meta, m: Message) {
   const model = meta.models?.find((x) =>
@@ -43,7 +54,17 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
   dispose() {
     for (const close of this.cleanups) close();
   }
-  constructor(private root: string) {}
+  constructor(
+    private root: string,
+    private local?: vs.Memento,
+    private global?: vs.Memento,
+  ) {}
+  private get policy() {
+    return this.local?.get<Policy>("delegation") || defaultPolicy;
+  }
+  private get bookmarks() {
+    return this.global?.get<string[]>("bookmarks." + hostname()) || [];
+  }
   reference: (path: string) => void = (p) => this.waiting.push(p);
   private waiting: string[] = [];
   selected = "";
@@ -203,6 +224,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           "select",
           "refresh",
           "scope",
+          "extras",
           "rename",
           "send",
           "poll",
@@ -254,6 +276,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         }
         if (
           [
+            "extras",
             "rename",
             "send",
             "stop",
@@ -267,7 +290,16 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
           const selected = agents.find((a) => a.id === id);
           if (m.id !== id || (!selected && (id || m.type !== "send")))
             throw Error("Session changed. Refresh first.");
-          if (m.type === "rename") {
+          if (m.type === "extras") {
+            if (!selected || !m.provider || !m.extras)
+              throw Error("Select a session.");
+            await client.action(setting, id, {
+              kind: "extras",
+              provider: m.provider,
+              model: m.model,
+              values: m.extras,
+            });
+          } else if (m.type === "rename") {
             if (!selected) throw Error("Session unavailable");
             const name = await vs.window.showInputBox({
               title: vs.env.language.startsWith("zh")
@@ -290,34 +322,114 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
               await client.rename(id, name);
           } else if (m.type === "send") {
             const provider = m.provider || "";
-            if (!id) {
-              workspace = await client.workspace(folder).catch(() => undefined);
-              const meta = catalogs.get(provider);
-              if (!meta || !providers.some((p) => p.provider === provider))
-                throw Error("Refresh available providers.");
-              validateModel(meta, m);
-              if (meta.modes?.length || m.mode)
-                await confirmMode(meta, m.mode || "", provider);
-              else
-                throw Error(
-                  "Approval modes unavailable. Refresh Paseo or check the local SDK.",
-                );
+            if (!m.text?.trim() || m.text.length > 16000)
+              throw Error("Invalid prompt");
+            const prompt = delegationPrompt(m.text, owner.policy);
+            if (prompt.length > 16000)
+              throw Error(
+                "Prompt and routing preferences exceed 16,000 characters.",
+              );
+            if (m.next) {
+              const target = m.next;
+              const options = catalogs.get(target.provider);
+              if (
+                !id ||
+                !selected ||
+                !options ||
+                !providers.some((p) => p.provider === target.provider) ||
+                !options.modes?.some((x) => x.id === m.mode)
+              )
+                throw Error("Refresh models before switching.");
+              validateModel(options, { ...m, model: target.model });
+              if (target.provider !== target.source) {
+                const zh = vs.env.language.startsWith("zh");
+                const ok = zh ? "切换并发送" : "Switch and send";
+                const detail = [
+                  target.source + " → " + target.provider + "/" + target.model,
+                  m.mode,
+                  selected.cwd,
+                  zh
+                    ? "Paseo 会把会话上下文交给新供应商，可能终止原生子任务。交接后发送失败也可能保留新供应商。"
+                    : "Paseo hands session context to the target. Native subtasks may stop. The session may stay on the target if delivery fails.",
+                ].join("\n");
+                if (
+                  (await vs.window.showWarningMessage(
+                    zh
+                      ? "切换当前会话的供应商？"
+                      : "Switch this session's provider?",
+                    { modal: true, detail },
+                    ok,
+                  )) !== ok
+                ) {
+                  post({ cancelled: true });
+                  later(20000);
+                  return;
+                }
+              }
+              await confirmMode(options, m.mode!, target.provider);
+              if (disposed) return;
+              const result = await client.action(setting, id, {
+                kind: "next",
+                values: m.extras,
+                source: target.source,
+                sourceModel: target.sourceModel,
+                provider: target.provider,
+                model: target.model,
+                mode: m.mode!,
+                thinking: m.thinking,
+                text: prompt,
+              });
+              if (!result.sent) throw Error("Check session before retrying.");
+              if (target.source !== target.provider) disconnect();
+              post({ sent: true, queued: result.queued });
+            } else {
+              if (!id) {
+                workspace = await client
+                  .workspace(folder)
+                  .catch(() => undefined);
+                const meta = catalogs.get(provider);
+                if (!meta || !providers.some((p) => p.provider === provider))
+                  throw Error("Refresh available providers.");
+                validateModel(meta, m);
+                if (meta.modes?.length || m.mode)
+                  await confirmMode(meta, m.mode || "", provider);
+                else
+                  throw Error(
+                    "Approval modes unavailable. Refresh Paseo or check the local SDK.",
+                  );
+              }
+              if (disposed) return;
+              if (!id && m.extras) {
+                const result = await client.action(setting, "draft", {
+                  kind: "start",
+                  cwd: folder,
+                  workspace,
+                  provider,
+                  model: m.model,
+                  mode: m.mode!,
+                  thinking: m.thinking,
+                  text: prompt,
+                  values: m.extras,
+                });
+                if (!result.created) throw Error("Refresh before retrying.");
+                id = result.created;
+              } else
+                id = await client.send(folder, id, provider, prompt, {
+                  workspace,
+                  allowed: providers.map((p) => p.provider),
+                  model: m.model,
+                  thinking: m.thinking,
+                  mode: m.mode,
+                });
+              post({ sent: true });
             }
-            if (disposed) return;
-            id = await client.send(folder, id, provider, m.text || "", {
-              workspace,
-              allowed: providers.map((p) => p.provider),
-              model: m.model,
-              thinking: m.thinking,
-              mode: m.mode,
-            });
-            post({ sent: true });
           } else if (m.type === "model" || m.type === "thinking") {
             const before = await client.metadata(setting, id);
             if (
               !before.provider ||
-              selected?.status !== "idle" ||
-              before.model !== m.text
+              !["idle", "closed"].includes(selected?.status || "") ||
+              before.provider !== m.provider ||
+              (before.model ?? null) !== (m.text ?? null)
             )
               throw Error("Session changed or busy. Refresh and try again.");
             if (!disposed)
@@ -392,6 +504,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
             if (controls) catalogs.set(meta.provider, controls);
           }
           meta.models = controls?.models || [];
+          if (!meta.modes?.length) meta.modes = controls?.modes || [];
         }
         permissions = requests;
         if (disposed) return;
@@ -400,6 +513,8 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         const reset = !!id && !watch && view.visible;
         post({
           agents,
+          bookmarks: owner.bookmarks,
+          policy: owner.policy,
           providers,
           meta,
           id,
@@ -423,7 +538,7 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         )
           checkStatus(id, setting, 400);
         if (id) later(20000);
-        else if (!providers.length) later(5000);
+        else later(providers.length ? 15000 : 5000);
       } catch (e) {
         post({
           error: e instanceof Error ? e.message : "Refresh failed",
@@ -511,6 +626,99 @@ export class Sidebar implements vs.WebviewViewProvider, vs.Disposable {
         .getConfiguration("paseoSidebar")
         .get<string>("executable", "");
       const client = new PaseoClient(runner(setting));
+      if (m.type === "controls") {
+        if (
+          !root ||
+          m.id !== id ||
+          !m.provider ||
+          !providers.some((p) => p.provider === m.provider)
+        )
+          return;
+        try {
+          const data = await client.action(setting, "draft", {
+            kind: "controls",
+            provider: m.provider,
+            model: m.model,
+            cwd: root,
+          });
+          post({
+            id: m.id,
+            controls: data.controls,
+            provider: m.provider,
+            model: m.model,
+          });
+        } catch {
+          post({
+            id: m.id,
+            controls: [],
+            provider: m.provider,
+            model: m.model,
+          });
+        }
+        return;
+      }
+      if (m.type === "bookmark" && m.id && agents.some((a) => a.id === m.id)) {
+        const saved = new Set(owner.bookmarks);
+        if (saved.has(m.id)) saved.delete(m.id);
+        else saved.add(m.id);
+        await owner.global?.update("bookmarks." + hostname(), [...saved]);
+        post({ bookmarks: [...saved] });
+        return;
+      }
+      if (["policy", "delegate", "children", "activity"].includes(m.type)) {
+        const parent = id,
+          folder = root;
+        const valid = () =>
+          !!parent && parent === id && !disposed && root === folder;
+        const ctx = { client, setting, providers, policy: owner.policy };
+        try {
+          if (m.type === "policy") {
+            const policy = await configure(ctx);
+            if (policy) {
+              await owner.local?.update("delegation", policy);
+              post({ policy });
+            }
+            return;
+          }
+          if (!valid() || m.id !== parent) return;
+          if (m.type === "delegate") {
+            const created = await delegate(ctx, parent, folder, valid);
+            if (created && valid()) {
+              post({ id: parent, created: true });
+              later(1000);
+            }
+          } else {
+            const data = await client.action(
+              setting,
+              parent,
+              m.type === "children"
+                ? { kind: "children" }
+                : {
+                    kind: "activity",
+                    child: m.child || "",
+                    native: m.native === true,
+                  },
+            );
+            if (valid())
+              post({ id: parent, child: m.child, native: m.native, ...data });
+          }
+        } catch (e) {
+          if (m.type === "children" || m.type === "activity")
+            post({
+              id: parent,
+              childrenError: true,
+              child: m.child,
+              native: m.native,
+            });
+          else
+            void vs.window.showErrorMessage(
+              e instanceof Error ? e.message : "Operation failed",
+            );
+        } finally {
+          if (m.type === "delegate") post({ delegating: false });
+        }
+        return;
+      }
       if (m.type === "older") {
         const target = id,
           previous = history;

@@ -268,6 +268,7 @@ export class PaseoClient {
     setting: string,
     target: string,
     patch?: import("./modelControls").Change | string,
+    action?: import("./orchestration").Action,
   ) {
     const { listen } = json(await this.execute(["status", "--json"]));
     if (!listen) throw Error();
@@ -278,7 +279,7 @@ export class PaseoClient {
           .map((dir) => join(dir, file))
           .find((f) => existsSync(f));
     if (!path) throw Error();
-    const result = await promisify(execFile)(
+    const result = promisify(execFile)(
       "node",
       [
         join(__dirname, "snapshot.js"),
@@ -289,9 +290,32 @@ export class PaseoClient {
           ? [typeof patch === "string" ? patch : JSON.stringify(patch)]
           : []),
       ],
-      { env, cwd: home, timeout: 12000, maxBuffer: 12 * 1024 * 1024 },
+      {
+        env,
+        cwd: home,
+        timeout: action ? 60000 : 12000,
+        maxBuffer: 12 * 1024 * 1024,
+      },
     );
-    return result.stdout.trim();
+    if (action) {
+      result.child.stdin?.on("error", () => {});
+      result.child.stdin?.end(JSON.stringify(action));
+    }
+    return (await result).stdout.trim();
+  }
+  async action(
+    setting: string,
+    id: string,
+    action: import("./orchestration").Action,
+  ) {
+    if (!validId(id)) throw Error("Invalid session");
+    try {
+      return json(await this.sdk(setting, id, "action", action));
+    } catch {
+      throw Error(
+        "Paseo could not confirm this operation. Check session status and history before retrying.",
+      );
+    }
   }
   async change(
     setting: string,

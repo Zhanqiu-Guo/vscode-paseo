@@ -10,7 +10,9 @@ This is an independent, unofficial extension. Paseo and the model providers are 
 
 Click the model next to the paperclip. Hover over a provider to browse its models, then click one to select it. Adjust thinking in the same toolbar. Hover over the context ring for token counts or click for usage. Open Workspace tools in Settings for Git diffs, mobile pairing, host registration and schedules.
 
-![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Usage](docs/images/usage-dark.png)
+Confirm a provider handoff on the next send. Click the approval icon or thinking level for mode, effort and supported model controls. Expand Subagents to inspect activity, delegate tasks or set routing preferences.
+
+![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Effort](docs/images/mode-dark.png) ![Subagents](docs/images/workers-light.png)
 
 ## Try the alpha
 
@@ -19,7 +21,7 @@ Click the model next to the paperclip. Hover over a provider to browse its model
 3. Download the VSIX from Releases. Run **Extensions: Install from VSIX…** and select the file. In a remote window, confirm the extension is installed under **SSH**.
 4. Choose **Paseo** in the Activity Bar. Check the displayed directory, choose a provider and send a prompt with Ctrl+Enter or Cmd+Enter. For example, try “Summarize the test layout without changing files.”
 
-The first folder in a multi-root window is the starting directory. **All projects** also lists sessions in other folders on this daemon. A follow-up uses the selected session’s own directory once the current task ends. Refresh to discover sessions created elsewhere.
+The first folder in a multi-root window is the starting directory. **All projects** also lists sessions in other folders on this daemon. A follow-up uses the selected session’s own directory once the current task ends. The list refreshes automatically. Bookmark sessions and filter them in History.
 
 ## Compatibility and troubleshooting
 
