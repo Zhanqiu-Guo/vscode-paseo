@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 — Preview
+
+- Combine model and effort in one button and show the current approval mode beside its icon.
+- Share effort, Ultracode and speed controls across both menus when the provider supports them.
+- Show model descriptions and format GPT names with spaces while preserving provider IDs.
+
 ## 0.6.1 — Preview
 
 - Separate the approval menu from effort and speed settings. Show speed tiers inline.

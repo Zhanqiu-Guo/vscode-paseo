@@ -145,6 +145,8 @@ const options = {
 await send(data);
 await send({ catalog: "codex", options });
 await verify("start");
+assert.equal(await p.locator("#effort").count(), 0);
+assert.match(await p.innerText("#choose"), /GPT 5.5/);
 assert.equal(
   await p.locator("#choose svg").getAttribute("data-vendor"),
   "openai",
@@ -189,7 +191,7 @@ await send({
 });
 assert.equal(await p.inputValue("#provider"), "codex");
 await verify("picker");
-await p.click("#choose span");
+await p.click("#choose span:first-of-type");
 assert.ok(await p.isHidden("#picker"));
 await p.click("#choose .vendorLogo");
 await p.click('[data-provider="claude"]');
@@ -264,11 +266,15 @@ await send({
       {
         id: "opus",
         label: "Opus 5.5",
+        description: "For complex work and everyday tasks",
         thinking: ["low", "medium", "high", "xhigh", "max"].map((id) => ({
           id,
           label: id[0].toUpperCase() + id.slice(1),
         })),
       },
+      { id: "fable", label: "Fable 5.2", description: "For demanding tasks" },
+      { id: "sonnet", label: "Sonnet 5.5", description: "For everyday tasks" },
+      { id: "haiku", label: "Haiku 5.5", description: "For quick answers" },
     ],
     modes: [
       {
@@ -296,16 +302,22 @@ await send({
 });
 await p.click("#permission");
 await verify("mode");
+assert.equal(await p.innerText("#modeName"), "Auto");
 assert.equal(await p.innerText("#cache"), "≈4m");
-assert.ok(await p.isHidden("#strength"));
-assert.ok(await p.isHidden("#switches"));
+assert.ok(await p.isVisible("#strength"));
+assert.ok(await p.isVisible("#switches"));
 assert.ok(
   (await p.locator("#options").boundingBox()).width <
     (await p.locator("#compose").boundingBox()).width,
 );
-await p.click("#effort");
+await p.click("#choose #level");
 assert.ok(await p.isHidden("#modes"));
 assert.ok(await p.isVisible("#strength"));
+assert.ok(
+  await p.isVisible(
+    '#picker #switches button[aria-label="Ultracode"][aria-checked="true"]',
+  ),
+);
 await verify("effort");
 for (const width of [260, 320, 460]) {
   await p.setViewportSize({ width, height: 600 });
@@ -314,7 +326,7 @@ for (const width of [260, 320, 460]) {
       const bar = document.querySelector("#toolbar");
       return (
         bar.scrollWidth <= bar.clientWidth &&
-        document.querySelector("#choose span").clientWidth > 18
+        document.querySelector("#choose span:first-of-type").clientWidth > 18
       );
     }),
   );
@@ -350,7 +362,7 @@ await send({
     ],
   },
 });
-await p.click("#effort");
+await p.click("#choose");
 assert.equal(await p.locator("#switches select").count(), 0);
 await verify("speed");
 for (const width of [260, 320, 460]) {
@@ -376,7 +388,7 @@ assert.equal(
   "priority",
 );
 await send({ ...data, id: "x", meta: options });
-assert.match(await p.innerText(".assistant strong"), /GPT-5.5/);
+assert.match(await p.innerText(".assistant strong"), /GPT 5.5/);
 await p.click("#choose");
 assert.equal(await p.locator("#vendors button").count(), 3);
 await p.keyboard.press("Escape");
@@ -545,7 +557,7 @@ assert.equal(
   await p.evaluate(() => window.sent.filter((m) => m.type === "older").length),
   1,
 );
-await p.click("#effort");
+await p.click("#choose");
 await p.click('#strength button[title="Medium"]');
 assert.equal(await p.evaluate(() => window.sent.at(-1).thinking), "medium");
 await send({
@@ -607,13 +619,17 @@ await send({
   agents: [{ ...data.agents[0], status: "closed" }],
   meta: {
     ...options,
-    models: [...options.models, { id: "m2", label: "Switch here" }],
+    models: [
+      ...options.models,
+      { id: "gpt-5.5-codex", label: "GPT-5.5-Codex" },
+    ],
   },
 });
 await p.click("#choose");
+assert.match(await p.innerText("#families button:last-child"), /GPT 5.5 Codex/);
 await p.click("#families button:last-child");
 assert.deepEqual(
   await p.evaluate(() => [window.sent.at(-1).type, window.sent.at(-1).model]),
-  ["model", "m2"],
+  ["model", "gpt-5.5-codex"],
 );
 await b.close();

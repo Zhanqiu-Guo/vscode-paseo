@@ -1152,7 +1152,7 @@
       #toolbar > button:not(#send):hover,
       #permission:hover,
       #choose:not(:disabled):hover,
-      #effort:hover {
+      #choose[aria-expanded="true"] {
         background: var(--soft);
         color: var(--fg);
       }
@@ -1191,17 +1191,9 @@
         border-radius: 8px;
         min-width: 0;
       }
-      #effort,
       #permission {
         position: relative;
         color: var(--muted);
-      }
-      #effort {
-        border-left: 1px solid var(--line);
-        border-radius: 0 8px 8px 0;
-        min-width: 0;
-        max-width: 46%;
-        flex-shrink: 0;
       }
       #level {
         padding: 0 6px;
@@ -1219,7 +1211,6 @@
         padding: 0;
       }
       #permission:focus-within,
-      #effort:focus-within,
       #choose:focus-visible {
         outline: 1px solid var(--accent);
       }
@@ -1234,6 +1225,9 @@
         bottom: calc(100% + 8px);
         left: -1px;
         width: min(100% + 2px, 580px);
+        max-height: min(62vh, 510px);
+        display: flex;
+        flex-direction: column;
         background: var(--surface);
         border: 1px solid var(--edge);
         border-radius: 12px;
@@ -1247,6 +1241,7 @@
         }
       }
       #picker input {
+        flex: none;
         display: block;
         box-sizing: border-box;
         width: 100%;
@@ -1261,7 +1256,8 @@
       #columns {
         display: grid;
         grid-template-columns: 34% 1fr;
-        height: clamp(90px, min(37vh, 100vh - 210px), 320px);
+        max-height: min(36vh, 300px);
+        min-height: 68px;
       }
       #vendors,
       #families {
@@ -1273,7 +1269,7 @@
         border-right: 1px solid var(--line);
         background: var(--bg);
       }
-      #picker button {
+      #columns button {
         display: block;
         text-align: left;
         white-space: normal;
@@ -1287,12 +1283,12 @@
         border-radius: 6px;
         padding: 8px;
       }
-      #picker button:hover,
-      #picker button:focus-visible,
-      #picker button[aria-pressed="true"] {
+      #columns button:hover,
+      #columns button:focus-visible,
+      #columns button[aria-pressed="true"] {
         background: var(--soft);
       }
-      #picker button[aria-pressed="true"] {
+      #columns button[aria-pressed="true"] {
         color: var(--accent);
         font-weight: 600;
       }
@@ -1305,7 +1301,6 @@
         content: " ✓";
       }
       #picker[hidden],
-      #effort[hidden],
       #thinking[hidden],
       #toolbar [hidden] {
         display: none;
@@ -1336,7 +1331,7 @@
         }
       }
       @media (max-width: 300px) {
-        #picker button {
+        #columns button {
           font-size: 11px;
           padding: 6px 3px;
         }
@@ -1347,12 +1342,6 @@
       #bookmark[aria-pressed="true"] svg {
         fill: currentColor;
         color: var(--accent);
-      }
-      #effort {
-        padding: 0;
-        border: 0;
-        border-left: 1px solid var(--line);
-        background: transparent;
       }
       #workers {
         flex: none;
@@ -1455,18 +1444,15 @@
         background: var(--primary);
         color: var(--onPrimary);
       }
-      #options[data-page="effort"] {
-        width: min(calc(100% - 12px), 236px);
-        right: auto;
-        left: 8px;
-      }
+      #tuning [hidden],
+      #tuning[hidden],
       #options [hidden] {
         display: none;
       }
       #strength:not([hidden]) {
         flex-wrap: wrap;
       }
-      #switches:not(:empty) {
+      #strength:not([hidden]) + #switches:not(:empty) {
         border-top: 1px solid var(--line);
         padding-top: 3px;
       }
@@ -1474,10 +1460,6 @@
         display: block;
         padding: 7px;
       }
-      #options[data-page="effort"] #modeHeader {
-        padding-bottom: 3px;
-      }
-      #effort[aria-expanded="true"],
       #toolbar #permission[aria-expanded="true"] {
         background: var(--soft);
       }
@@ -1613,7 +1595,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      #picker button .vendorLogo {
+      #columns button .vendorLogo {
         margin-right: 6px;
       }
       #vendors button {
@@ -1645,7 +1627,8 @@
         #toolbar:has(#cache:not([hidden])) {
           gap: 1px;
         }
-        #toolbar:has(#cache:not([hidden])) > button:not(#send, #cache) {
+        #toolbar:has(#cache:not([hidden]))
+          > button:not(#send, #cache, #permission) {
           width: 23px;
         }
         #toolbar #cache:not([hidden]) {
@@ -1653,7 +1636,8 @@
         }
       }
       @media (max-width: 321px) {
-        #toolbar:has(#cache:not([hidden])) > button:not(#send, #cache) {
+        #toolbar:has(#cache:not([hidden]))
+          > button:not(#send, #cache, #permission) {
           width: 21px;
         }
         #toolbar:has(#cache:not([hidden])) #send {
@@ -1667,7 +1651,7 @@
         #toolbar #cache svg {
           display: none;
         }
-        #picker button .vendorLogo {
+        #columns button .vendorLogo {
           margin-right: 3px;
           width: 12px;
         }
@@ -1687,6 +1671,138 @@
         #options {
           bottom: 44px;
           max-height: 65vh;
+        }
+      }
+
+      #tuning {
+        border-top: 1px solid var(--line);
+        padding: 3px 0;
+        overflow: auto;
+        flex: 0 0 auto;
+        max-height: min(30vh, 205px);
+      }
+      #picker #tuning {
+        padding-inline: 6px;
+      }
+      #options:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #modeHeader {
+        flex: none;
+      }
+      #modes {
+        overflow: auto;
+        min-height: 42px;
+        padding-bottom: 4px;
+      }
+      #columns #families button {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        column-gap: 4px;
+        line-height: 1.35;
+      }
+      #families button > span {
+        grid-column: 2;
+        min-width: 0;
+      }
+      #families button small {
+        padding: 2px 0 0;
+        font-size: 11px;
+        font-weight: 400;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+      #columns #families button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--onPrimary);
+      }
+      #columns #families button[aria-pressed="true"] :is(small, .vendorLogo) {
+        color: inherit;
+      }
+      #toolbar #permission:not(#send) {
+        width: auto;
+        max-width: 29%;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        padding-inline: 3px;
+        font-size: 11.5px;
+      }
+      #permission svg {
+        flex: none;
+        width: 15px;
+      }
+      #modeName {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 20px;
+      }
+      #choose #level {
+        flex: none;
+        padding: 0;
+        color: var(--muted);
+        font-size: 11px;
+        max-width: 48%;
+      }
+      #choose {
+        padding-inline: 6px;
+      }
+      #chip {
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      #choose span:first-of-type {
+        min-width: 0;
+      }
+      @media (max-width: 380px) {
+        #toolbar {
+          gap: 1px;
+        }
+        #toolbar #permission:not(#send) {
+          font-size: 11px;
+          max-width: 30%;
+          padding-inline: 1px;
+          gap: 1px;
+        }
+        #toolbar #choose {
+          padding-inline: 4px;
+          gap: 3px;
+        }
+        #toolbar #cache svg {
+          display: none;
+        }
+      }
+      @media (max-width: 320px) {
+        #toolbar #permission:not(#send) {
+          max-width: 21%;
+        }
+        #toolbar #voice:not(#send) {
+          width: 18px;
+          padding: 0;
+        }
+        #toolbar #choose {
+          font-size: 11px;
+        }
+        #choose #level {
+          font-size: 10px;
+        }
+        #toolbar #permission svg {
+          width: 13px;
+        }
+      }
+      @media (max-height: 410px) {
+        #picker {
+          bottom: 44px;
+          max-height: 70vh;
+        }
+        #tuning {
+          max-height: 28vh;
         }
       }
     </style>
@@ -1746,7 +1862,6 @@
             aria-controls="picker"
             disabled
           ></button>
-          <button id="effort" hidden><span id="level"></span></button>
         </span>
         <button id="cache" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1768,8 +1883,14 @@
           ><span></span>
         </button>
         <button id="diff"></button><button id="voice"></button>
-        <button id="permission">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="shield" /></svg>
+        <button
+          id="permission"
+          aria-controls="options"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="shield" /></svg
+          ><span id="modeName"></span>
         </button>
         <button id="send" disabled></button>
       </section>
@@ -1779,8 +1900,10 @@
           ><small id="modeKeys">Shift + Tab</small>
         </div>
         <section id="modes"></section>
-        <section id="strength"></section>
-        <section id="switches"></section>
+        <section id="tuning">
+          <section id="strength"></section>
+          <section id="switches"></section>
+        </section>
       </section>
       <section id="picker" role="dialog" hidden>
         <input id="modelQuery" type="search" autocomplete="off" />
@@ -1916,41 +2039,40 @@
       };
 
       const panelOptions = $("options");
+      const tuning = $("tuning");
+      const loadingControls = new WeakMap();
       function closeOptions() {
         panelOptions.hidden = true;
-        for (const name of ["permission", "effort"])
-          $(name).setAttribute("aria-expanded", "false");
+        $("permission").setAttribute("aria-expanded", "false");
       }
-      function toggleOptions(page) {
-        if (!panelOptions.hidden && panelOptions.dataset.page === page) {
+      function loadControls() {
+        if ((current && !next) || meta.controls || !providerId()) return;
+        const model = $("model").value;
+        if (loadingControls.get(meta) === model) return;
+        loadingControls.set(meta, model);
+        api.postMessage({
+          type: "controls",
+          id: current,
+          model,
+          provider: providerId(),
+        });
+      }
+      $("permission").onclick = () => {
+        if (!panelOptions.hidden) {
           closeOptions();
           return;
         }
         closePicker();
+        panelOptions.append(tuning);
         panelOptions.hidden = false;
-        panelOptions.dataset.page = page;
-        panelOptions.scrollTop = 0;
-        for (const name of ["permission", "effort"])
-          $(name).setAttribute("aria-expanded", String(page === name));
-        if (page === "effort" && (!current || next) && !meta.controls)
-          api.postMessage({
-            type: "controls",
-            id: current,
-            model: $("model").value,
-            provider: providerId(),
-          });
+        $("permission").setAttribute("aria-expanded", "true");
+        loadControls();
         renderOptions();
-      }
-      for (const name of ["permission", "effort"]) {
-        $(name).onclick = () => toggleOptions(name);
-        $(name).setAttribute("aria-controls", "options");
-        $(name).setAttribute("aria-haspopup", "dialog");
-        $(name).setAttribute("aria-expanded", "false");
-      }
+      };
       document.addEventListener("pointerdown", (e) => {
         if (
           !panelOptions.contains(e.target) &&
-          !e.target.closest("#effort,#permission")
+          !e.target.closest("#permission")
         )
           closeOptions();
       });
@@ -1977,15 +2099,12 @@
         const box = $("modes"),
           mode = $("mode"),
           effort = $("thinking");
-        const permissions = panelOptions.dataset.page === "permission";
-        $("modeTitle").textContent = permissions
-          ? tr("Mode", "权限模式")
-          : tr("Model settings", "模型设置");
+        const permissions = !panelOptions.hidden;
+        if (!permissions && picker.hidden) return;
+        tuning.hidden = !permissions && browsing !== providerId();
+        $("modeTitle").textContent = tr("Mode", "权限模式");
         panelOptions.setAttribute("aria-label", $("modeTitle").textContent);
-        $("modeKeys").hidden = !permissions;
-        box.hidden = !permissions;
-        $("strength").hidden = permissions || effort.hidden;
-        $("switches").hidden = permissions;
+        $("strength").hidden = effort.hidden;
         box.replaceChildren();
         $("strength").replaceChildren();
         $("switches").replaceChildren();
@@ -2021,7 +2140,6 @@
               }
             };
           }
-          return;
         }
         const row = $("strength");
         if (!row.hidden) {
@@ -2056,6 +2174,7 @@
             extras[c.key] = v;
             if (current && !next) {
               closeOptions();
+              closePicker();
               request("extras");
             } else renderOptions();
           };
@@ -2086,12 +2205,12 @@
             }
           }
         }
-        if (effort.hidden && meta.controls && !meta.controls.length)
-          add(
-            switches,
-            "small",
-            tr("No model options available", "当前模型未提供更多选项"),
-          );
+        if (
+          effort.hidden &&
+          !meta.controls?.length &&
+          (meta.controls || (current && !next))
+        )
+          tuning.hidden = true;
         if ((!current || next) && !meta.controls)
           add(switches, "small", tr("Loading model options…", "加载模型选项…"));
       }
@@ -2204,7 +2323,7 @@
               1000,
           );
           const stats = [
-            child.model || child.provider,
+            modelName(child.model || child.provider),
             child.subtitle,
             Number.isFinite(elapsed) ? Math.max(0, elapsed) + "s" : null,
             Number.isFinite(child.used)
@@ -2604,7 +2723,7 @@
               b,
               "small",
               [
-                a.provider,
+                modelName(a.provider),
                 a.status,
                 a.updatedAt ? new Date(a.updatedAt).toLocaleDateString() : null,
               ]
@@ -2640,6 +2759,12 @@
           ? meta.provider || active?.provider?.split("/")[0]
           : $("provider").value;
       }
+      function modelName(value) {
+        return String(value || "").replace(
+          /\bgpt(?:[-‐‑–][a-z0-9.]+)+/gi,
+          (token) => "GPT " + token.slice(4).replace(/[-‐‑–]/g, " "),
+        );
+      }
       function speaker(e, head) {
         const id = e.model || live.model;
         if (head && !e.model && id)
@@ -2647,12 +2772,12 @@
             "Session model · message model unavailable",
             "会话模型 · 此消息未提供独立的模型信息",
           );
-        return (
+        return modelName(
           live.models?.find((x) => x.id === id)?.label ||
-          id ||
-          providers.find((p) => p.provider === live.provider)?.label ||
-          providerId() ||
-          "Paseo"
+            id ||
+            providers.find((p) => p.provider === live.provider)?.label ||
+            providerId() ||
+            "Paseo",
         );
       }
       function logo(parent, provider) {
@@ -2689,35 +2814,34 @@
         add(
           modelButton,
           "span",
-          (model.value && name) ||
-            (current
-              ? speaker({})
-              : providers.find((p) => p.provider === vendor)?.label) ||
-            tr("Select model", "选择模型"),
+          modelName(
+            (model.value && name) ||
+              (current
+                ? speaker({})
+                : providers.find((p) => p.provider === vendor)?.label) ||
+              tr("Select model", "选择模型"),
+          ),
         );
         logo(modelButton, vendor);
         modelButton.title = [
           vendor,
-          name,
-          model.value !== name ? model.value : "",
+          modelName(name),
+          model.value !== name ? modelName(model.value) : "",
         ]
           .filter(Boolean)
           .join(" · ");
         modelButton.disabled =
           busy || !ready || (!providers.length && !meta.models?.length);
         const hasEffort = !thinking.hidden && thinking.options.length > 0;
-        $("effort").hidden =
-          !hasEffort &&
-          !(
-            meta.controls?.length ||
-            (!meta.controls && (!current || next) && vendor)
+        if (hasEffort) {
+          const level = add(
+            modelButton,
+            "span",
+            thinking.selectedOptions[0]?.textContent || "",
           );
-        $("level").textContent = hasEffort
-          ? thinking.selectedOptions[0]?.textContent
-          : "•••";
-        $("effort").title = hasEffort
-          ? thinking.title
-          : tr("Model settings", "模型设置");
+          level.id = "level";
+          modelButton.title += " · " + thinking.title;
+        }
         const permission = $("permission");
         const option = meta.modes?.find((x) => x.id === mode.value);
         const elevated =
@@ -2745,12 +2869,14 @@
         ]
           .filter(Boolean)
           .join(" · ");
+        $("modeName").textContent =
+          option?.label || mode.value || tr("Mode", "权限");
         mode.setAttribute("aria-label", mode.title);
-        if (modelButton.disabled) closePicker();
-        $("effort").disabled = busy;
+        if (!ready) closePicker();
+
         $("permission").disabled = busy;
         $("permission").setAttribute("aria-label", mode.title);
-        $("effort").setAttribute("aria-label", $("effort").title);
+
         $("pendingModel").hidden = !next;
         $("pendingModel").textContent = next
           ? tr("Next turn · ", "下一轮 · ") +
@@ -2759,7 +2885,7 @@
             name +
             "  ×"
           : "";
-        if (!$("options").hidden) renderOptions();
+        if (!panelOptions.hidden || !picker.hidden) renderOptions();
       }
       function closePicker() {
         picker.hidden = true;
@@ -2785,7 +2911,10 @@
         }
         const term = query.value.trim().toLowerCase();
         const list = (info.models || []).filter((x) =>
-          [x.label, x.id].join(" ").toLowerCase().includes(term),
+          [x.label, x.id, modelName(x.label || x.id)]
+            .join(" ")
+            .toLowerCase()
+            .includes(term),
         );
         if (!list.length) {
           add(
@@ -2800,9 +2929,11 @@
               () => selectModel(info, "");
         }
         for (const x of list) {
-          const b = add(box, "button", x.label || x.id);
+          const b = add(box, "button", "");
+          const label = add(b, "span", modelName(x.label || x.id));
+          if (x.description) add(label, "small", modelName(x.description));
           logo(b, browsing);
-          b.title = [x.id, x.max ? fmt(x.max) + " tokens" : ""]
+          b.title = [modelName(x.id), x.max ? fmt(x.max) + " tokens" : ""]
             .filter(Boolean)
             .join(" · ");
           b.setAttribute(
@@ -2815,11 +2946,12 @@
       function selectModel(info, id) {
         if (busy || modelButton.disabled || picker.hidden) return;
         const changed = browsing !== providerId();
-        closePicker();
         if (current) {
           const source = live.provider || active.provider?.split("/")[0];
           if (browsing === source && id === live.model) {
-            clearNext();
+            if (next) clearNext();
+            renderModels();
+            renderOptions();
             return;
           }
           if (browsing !== source || active.status === "running") {
@@ -2857,7 +2989,8 @@
             };
             extras = {};
             selectors();
-            $("text").focus();
+            renderModels();
+            loadControls();
             return;
           }
           if (next) clearNext();
@@ -2865,7 +2998,7 @@
           request("model");
           return;
         }
-        extras = {};
+        if (changed || $("model").value !== id) extras = {};
         if (changed) {
           $("provider").value = browsing;
           meta = info;
@@ -2876,7 +3009,8 @@
           model.value = id;
           model.onchange();
         } else syncChip();
-        $("text").focus();
+        renderModels();
+        loadControls();
       }
       function browse(id) {
         browsing = id;
@@ -2887,6 +3021,7 @@
           api.postMessage({ type: "catalog", provider: id, preview: true });
         }
         renderModels();
+        renderOptions();
       }
       modelButton.onclick = () => {
         if (!picker.hidden) {
@@ -2909,9 +3044,11 @@
           };
         }
         query.value = "";
+        picker.append(tuning);
         picker.hidden = false;
         modelButton.setAttribute("aria-expanded", "true");
         browse(id);
+        loadControls();
         query.focus();
       };
       query.oninput = renderModels;
@@ -2923,6 +3060,7 @@
           modelButton.focus();
         } else if (e.key === "Enter" && e.target === query)
           first("families")?.click();
+        else if (tuning.contains(e.target)) return;
         else if (e.key === "ArrowRight" && inVendors)
           first("families")?.focus();
         else if (e.key === "ArrowLeft" && e.target !== query)
@@ -2975,9 +3113,13 @@
         const chosen = current ? meta.model : list.find((m) => m.isDefault)?.id;
         if (!chosen || !list.some((x) => x.id === chosen))
           model.add(
-            new Option(chosen || tr("Default model", "默认模型"), chosen || ""),
+            new Option(
+              modelName(chosen) || tr("Default model", "默认模型"),
+              chosen || "",
+            ),
           );
-        for (const x of list) model.add(new Option(x.label || x.id, x.id));
+        for (const x of list)
+          model.add(new Option(modelName(x.label || x.id), x.id));
         model.value = chosen || "";
         thinkingOptions();
         mode.replaceChildren();
@@ -3248,7 +3390,10 @@
         )
           return;
         lock(true);
-        if (type === "send") closeOptions();
+        if (type === "send") {
+          closeOptions();
+          closePicker();
+        }
         if (type === "send") sentText = $("text").value;
         api.postMessage({
           type,
@@ -3470,7 +3615,7 @@
             m.model === $("model").value
           ) {
             meta.controls = m.controls;
-            if (!$("options").hidden) renderOptions();
+            if (!panelOptions.hidden || !picker.hidden) renderOptions();
           }
           return;
         }
@@ -3584,6 +3729,8 @@
           return;
         }
         if (m.error) {
+          closePicker();
+          closeOptions();
           if (m.manual && next) {
             next = null;
             extras = {};
@@ -3601,7 +3748,7 @@
         ready = true;
         $("error").textContent = "";
         const list = $("sessions");
-        if (current !== m.id || m.reset || m.manual) {
+        if (current !== m.id || m.reset) {
           closePicker();
           previews.clear();
         }
@@ -3685,6 +3832,7 @@
             extras = {};
           }
           selectors();
+          if (!picker.hidden && !next && m.manual) browse(providerId());
         } else if (
           m.providers &&
           (m.manual !== false ||

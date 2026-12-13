@@ -10,7 +10,7 @@ This is an independent, unofficial extension. Paseo and the model providers are 
 
 Click the model next to the paperclip. Click a provider to browse its models, then click one to select it. Adjust thinking in the same toolbar. Hover over the context ring for token counts or click for usage. Open Workspace tools in Settings for Git diffs, mobile pairing, host registration and schedules.
 
-Confirm a provider handoff on the next send. Click the approval icon for permissions. Click the effort level for thinking and speed controls. Expand Subagents to inspect activity, delegate tasks or set routing preferences.
+Confirm a provider handoff on the next send. Click the combined model and effort button to choose a model. Click the current mode to change permissions. Both menus offer effort, Ultracode and speed controls when supported. Expand Subagents to inspect activity, delegate tasks or set routing preferences.
 
 ![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Speed](docs/images/speed-dark.png) ![Subagents](docs/images/workers-light.png)
 

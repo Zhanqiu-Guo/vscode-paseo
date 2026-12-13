@@ -10,7 +10,7 @@
 
 点击附件旁的模型名，点击左侧供应商，再从右侧选择模型。点击模型旁的强度可调整思考设置。空闲会话也可以切换。悬停圆环查看上下文，点击打开用量。设置中的「工作区工具」提供 Git 差异、手机配对、主机管理和定时任务。
 
-跨供应商切换在下一次发送时确认。点击权限图标切换审批模式。点击模型旁的强度调整 Effort 和速度。在会话中展开「子任务」可查看活动、委派任务或配置调度。
+跨供应商切换在下一次发送时确认。点击「模型名 + 思考强度」可选择模型，点击当前权限模式可切换审批方式。两个菜单底部都能调整 Effort 和服务支持的 Ultracode、速度等选项。在会话中展开「子任务」可查看活动、委派任务或配置调度。
 
 ![Model picker](docs/images/picker-dark.png) ![Tool details](docs/images/tools-light.png) ![Speed](docs/images/speed-dark.png) ![Subagents](docs/images/workers-light.png)
 

@@ -35,7 +35,7 @@ Schedules lists jobs on this daemon. Pause, resume, run once or delete a job. To
 
 Choose another provider and model in the existing chat. Click the Next turn chip to cancel. The current run continues until it ends. Switching chats clears the selection. Confirm the target, mode and folder on the next send. Paseo keeps the session ID and passes context to the new provider. This can stop native subtasks and does not guarantee a verbatim copy of all history. Check the active model and transcript before retrying an uncertain delivery.
 
-Click the approval icon to manage permissions. Click the effort label to adjust model settings. Shift+Tab cycles modes. A selects automatic effort and the dots select model-specific levels. Fast and Ultracode are independent controls. Some models offer inline speed buttons. Availability comes from the host and costs may vary.
+Click the combined model and effort button to choose a model. Click the current mode to change permissions. Both menus offer effort, Ultracode and speed controls when supported. GPT names appear with spaces (e.g. GPT 5.5). Search also accepts the original model ID. Shift+Tab cycles modes. A selects automatic effort and the dots select model-specific levels. Fast and Ultracode are independent controls. Some models offer inline speed buttons. Availability comes from the host and costs may vary.
 
 While visible, home refreshes about every 15 seconds. Sessions follow new events and refresh metadata about every 20 seconds. Settings → Reconnect reloads provider discovery. Bookmark a session to pin it and use the home bookmark to filter history. Bookmarks are local to VS Code and keyed by host.
 

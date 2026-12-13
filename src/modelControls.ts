@@ -10,6 +10,7 @@ export function choices(rows: any[]) {
     .map((m) => ({
       id: m.id,
       label: m.label || m.id,
+      description: m.description,
       max: m.contextWindowMaxTokens,
       isDefault: !!m.isDefault,
       thinking: (m.thinkingOptions || []).map((o: any) => ({
