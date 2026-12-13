@@ -1,8 +1,8 @@
 {
   "name": "vscode-paseo",
   "displayName": "Sidebar for Paseo (Unofficial)",
-  "description": "Manage Codex and Claude Code sessions in a VS Code sidebar through the Paseo CLI, including over Remote SSH.",
-  "version": "0.2.0",
+  "description": "Manage Paseo sessions, approval modes, context and account usage in VS Code with Codex, Claude Code, Antigravity and Remote SSH.",
+  "version": "0.3.0",
   "publisher": "zhanqiu-guo",
   "license": "MIT",
   "repository": {
@@ -63,6 +63,38 @@
           "description": "Absolute path to the trusted Paseo executable on the extension host. Leave blank for auto-detection."
         }
       }
+    },
+    "commands": [
+      {
+        "command": "paseoSidebar.openTab",
+        "title": "Paseo: Open in Editor",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "paseoSidebar.reference",
+        "title": "Paseo: Add Reference to Chat"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "paseoSidebar.openTab",
+          "when": "view == paseoSidebar.chat",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "paseoSidebar.reference",
+          "when": "editorHasSelection"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "paseoSidebar.reference",
+          "when": "!explorerResourceIsFolder"
+        }
+      ]
     }
   },
   "scripts": {

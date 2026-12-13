@@ -2,9 +2,13 @@
 
 [简体中文](README.zh-CN.md) · [Download the VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases) · [Paseo CLI](https://paseo.sh/docs/cli.md)
 
-Start a Codex or Claude Code task, switch between sessions and follow the latest output from a VS Code sidebar. With Remote SSH, the extension and Paseo run on the same remote machine. No extra port forwarding or relay is required.
+Start a Codex, Claude Code or Antigravity task, switch between sessions and follow the latest output from a VS Code sidebar. With Remote SSH, the extension and Paseo run on the same remote machine. No extra port forwarding or relay is required.
 
 This is an independent, unofficial extension. Paseo and the model providers are installed separately.
+
+[User guide](docs/guide.md) · Installation, history, approval modes, references and usage. Screenshots use sample data.
+
+![Paseo sidebar](docs/images/start-dark.png) ![Chat](docs/images/chat-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## Try the alpha
 

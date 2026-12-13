@@ -24,8 +24,8 @@
       textarea,
       button {
         font: inherit;
-        color: var(--vscode-input-foreground);
-        background: var(--vscode-input-background);
+        color: var(--fg);
+        background: var(--surface);
         border: 1px solid var(--vscode-widget-border, transparent);
         border-radius: 4px;
         padding: 6px;
@@ -41,7 +41,7 @@
         color: var(--vscode-button-secondaryForeground);
       }
       button:disabled {
-        opacity: 0.55;
+        opacity: 1;
       }
       #send {
         background: var(--vscode-button-background);
@@ -49,7 +49,7 @@
         padding-inline: 18px;
       }
       small {
-        color: var(--vscode-descriptionForeground);
+        color: var(--muted);
         overflow-wrap: anywhere;
       }
       main {
@@ -66,7 +66,7 @@
         max-height: 40vh;
       }
       #error {
-        color: var(--vscode-errorForeground);
+        color: var(--error);
         max-height: 25vh;
         overflow: auto;
       }
@@ -81,7 +81,7 @@
         align-items: center;
       }
       #context {
-        border-bottom: 1px solid var(--vscode-panel-border);
+        border-bottom: 1px solid var(--line);
         padding-bottom: 9px;
       }
       main {
@@ -101,10 +101,10 @@
         display: none;
       }
       button:hover {
-        filter: brightness(1.14);
+        filter: none;
       }
       :focus-visible {
-        outline: 1px solid var(--vscode-focusBorder);
+        outline: 1px solid var(--accent);
         outline-offset: 1px;
       }
 
@@ -116,7 +116,7 @@
       article {
         padding: 10px 7px;
         margin-bottom: 9px;
-        border-bottom: 1px solid var(--vscode-panel-border);
+        border-bottom: 1px solid var(--line);
       }
       article.user {
         background: var(--vscode-textBlockQuote-background);
@@ -125,14 +125,14 @@
       }
       article > strong {
         display: block;
-        color: var(--vscode-textLink-foreground);
-        font-size: 11px;
+        color: var(--accent);
+        font-size: 12px;
         letter-spacing: 0.06em;
         margin-bottom: 6px;
       }
       article.tool {
         font: 12px var(--vscode-editor-font-family);
-        color: var(--vscode-descriptionForeground);
+        color: var(--muted);
         padding-block: 4px;
       }
       article p {
@@ -149,7 +149,7 @@
       th,
       td {
         padding: 4px;
-        border: 1px solid var(--vscode-panel-border);
+        border: 1px solid var(--line);
       }
       code {
         font-family: var(--vscode-editor-font-family);
@@ -163,7 +163,7 @@
         color: var(--vscode-charts-orange);
       }
       .hljs-title {
-        color: var(--vscode-textLink-foreground);
+        color: var(--accent);
       }
       .hljs-comment {
         opacity: 0.75;
@@ -184,37 +184,554 @@
         margin-right: 6px;
       }
       #stop {
-        color: var(--vscode-errorForeground);
+        color: var(--error);
+      }
+      .hideTools .tool {
+        display: none;
+      }
+      #send {
+        margin-left: auto;
+      }
+      #stop {
+        margin-left: auto;
+      }
+      #stop:not([hidden]) + #send {
+        margin-left: 0;
+      }
+      #mode {
+        max-width: 56%;
+      }
+      #model {
+        flex: 1.35;
+      }
+      #compose div {
+        gap: 3px;
+      }
+      #info {
+        min-width: 20px;
+      }
+      @media (min-width: 620px) {
+        body {
+          max-width: 870px;
+          margin: auto;
+          padding-inline: 32px;
+        }
+        #drawer {
+          max-width: 820px;
+          margin: auto;
+        }
+      }
+      #drawer {
+        background: var(--bg, var(--vscode-editor-background, #222));
+      }
+
+      body {
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0 12px 10px;
+        background: var(--bg);
+        gap: 7px;
+        font-size: max(13px, var(--vscode-font-size, 13px));
+      }
+      button,
+      select,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        outline-offset: -2px;
+      }
+      button {
+        padding: 5px 7px;
+        border-radius: 6px;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        background: var(--soft);
+      }
+      header {
+        height: 42px;
+        flex-shrink: 0;
+        border-bottom: 1px solid var(--line);
+        gap: 2px;
+      }
+      header button {
+        padding: 5px;
+        line-height: 0;
+      }
+      svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #brand {
+        flex: 1;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #brand:before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--vscode-charts-green, #55bf9d);
+        margin-right: 7px;
+        vertical-align: 2px;
+      }
+      body.off #brand:before {
+        background: var(--vscode-charts-orange, #eaac52);
+      }
+      #context {
+        border: 0;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        padding: 1px 2px;
+        flex-shrink: 0;
+      }
+      #start,
+      main {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+        margin: 0;
+      }
+      #start {
+        padding-top: clamp(10px, 6vh, 74px);
+      }
+      #title {
+        font-size: 20px;
+        letter-spacing: -0.5px;
+      }
+      #help {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 6px 0 13px;
+      }
+      h3 {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin: 21px 0 6px;
+      }
+      .row {
+        display: block;
+        width: 100%;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        padding: 8px;
+      }
+      .row span,
+      .row small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .row small {
+        margin-top: 4px;
+      }
+      #suggest button {
+        color: var(--accent);
+      }
+      #compose {
+        border: 1px solid var(--vscode-input-border, var(--line));
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--fg);
+        padding: 6px;
+        flex-shrink: 0;
+      }
+      #compose:focus-within,
+      body.drag #compose {
+        border-color: var(--accent);
+      }
+      textarea {
+        display: block;
+        background: none;
+        outline: none !important;
+        width: 100%;
+        resize: vertical;
+        min-height: 48px;
+        max-height: 24vh;
+      }
+      select {
+        height: 27px;
+        max-width: 100%;
+        padding: 2px;
+        min-width: 0;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      option {
+        background: var(--vscode-dropdown-background, #252526);
+        color: var(--vscode-dropdown-foreground, #eee);
+      }
+      #send {
+        border-radius: 7px;
+        padding: 6px 11px;
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+      }
+      footer button {
+        padding: 3px 4px;
+      }
+      #meter {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      progress {
+        height: 6px;
+        display: block;
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      #meter progress {
+        width: 36px;
+      }
+      #drawer {
+        position: absolute;
+        inset: 42px 0 0;
+        z-index: 5;
+        background: var(--bg);
+        padding: 10px 14px;
+        overflow: auto;
+      }
+      #drawer > div {
+        justify-content: space-between;
+      }
+      #drawer h2 {
+        font-weight: 600;
+      }
+      #search,
+      #drawer select {
+        display: block;
+        background: var(--surface);
+        width: 100%;
+        padding: 6px;
+        border-radius: 5px;
+        margin: 8px 0;
+      }
+      #drawer label {
+        gap: 6px;
+        margin: 12px 0;
+      }
+      #stats section {
+        border-bottom: 1px solid var(--line);
+        padding: 13px 0;
+        overflow-wrap: anywhere;
+      }
+      #stats small {
+        display: block;
+        margin: 6px 0;
+      }
+      #stats p {
+        margin: 9px 0 5px;
+      }
+      #drawer p {
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+      }
+      #mode {
+        max-width: 53%;
+        flex: 0 1 auto;
+      }
+      #modeInfo {
+        color: var(--muted);
+        font-size: 12px;
+        max-height: 15vh;
+        overflow: auto;
+      }
+      #modeInfo:empty {
+        display: none;
+      }
+      article.assistant {
+        padding-inline: 0;
+      }
+      article.user {
+        background: var(--soft);
+      }
+      .file {
+        color: var(--accent);
+        padding: 0;
+        white-space: normal;
+        font-family: var(--vscode-editor-font-family);
+        text-decoration: underline;
+      }
+      #historyButton {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 300px) {
+        #brand {
+          font-size: 12px;
+        }
+        body {
+          padding-inline: 6px;
+        }
+        #meter progress {
+          display: none;
+        }
+        header {
+          gap: 0;
+        }
+      }
+      /* Keep every surface and foreground in the same palette, even if a theme
+   defines only some VS Code color tokens. */
+      body {
+        color-scheme: light;
+        --bg: #f8f9fb;
+        --fg: #192332;
+        --muted: #475568;
+        --surface: #fff;
+        --soft: #e5ebf3;
+        --code: #edf1f6;
+        --line: #c5ceda;
+        --edge: #79889b;
+        --accent: #00549f;
+        --primary: #075cad;
+        --onPrimary: white;
+        --error: #a3212c;
+        --keyword: #7136a1;
+        --literal: #854300;
+        background-color: var(--bg) !important;
+        color: var(--fg) !important;
+      }
+      body.vscode-dark,
+      body.vscode-high-contrast {
+        color-scheme: dark;
+        --bg: #1e2025;
+        --fg: #f0f3f8;
+        --muted: #bcc6d4;
+        --surface: #282c34;
+        --soft: #303744;
+        --code: #15191f;
+        --line: #424b59;
+        --edge: #78889c;
+        --accent: #98caff;
+        --primary: #9ccfff;
+        --onPrimary: #10243a;
+        --error: #ffacac;
+        --keyword: #dcb2ff;
+        --literal: #ffd199;
+      }
+      body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+        --fg: white;
+        --bg: black;
+        --code: black;
+        --surface: black;
+        --line: white;
+        --edge: white;
+        --soft: #162637;
+        --muted: white;
+        --accent: #75edff;
+        --primary: #ffed65;
+        --onPrimary: black;
+      }
+      body.vscode-high-contrast-light {
+        color-scheme: light;
+        --bg: white;
+        --surface: white;
+        --code: white;
+        --soft: #eaf2ff;
+        --fg: black;
+        --muted: black;
+        --line: black;
+        --edge: black;
+        --primary: #000;
+        --onPrimary: white;
+        --accent: #00338b;
+        --keyword: #500077;
+        --literal: #683200;
+        --error: #850000;
+      }
+      #compose,
+      #drawer select,
+      #search,
+      option {
+        color: var(--fg);
+        background: var(--surface);
+        border: 1px solid var(--edge);
+      }
+      #drawer {
+        color: var(--fg);
+        background: var(--bg);
+      }
+      #compose:focus-within,
+      body.drag #compose {
+        border-color: var(--accent);
+      }
+      #compose textarea,
+      #compose select,
+      footer select,
+      header button,
+      #drawer button {
+        color: var(--fg);
+      }
+      ::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      #send {
+        color: var(--onPrimary);
+        background: var(--primary);
+        font-weight: 600;
+      }
+      button:disabled,
+      #send:disabled {
+        opacity: 1;
+        color: var(--muted);
+        background: var(--soft);
+        cursor: default;
+      }
+      button:hover {
+        filter: none;
+      }
+      small,
+      article.tool,
+      .hljs-comment {
+        color: var(--muted);
+        opacity: 1;
+      }
+      article > strong,
+      .hljs-title {
+        color: var(--accent);
+      }
+      pre,
+      table {
+        background: var(--code);
+        color: var(--fg);
+      }
+      .hljs-keyword,
+      .hljs-built_in {
+        color: var(--keyword);
+      }
+      .hljs-string,
+      .hljs-number {
+        color: var(--literal);
+      }
+      #stop,
+      #error {
+        color: var(--error);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 0;
+      }
+      #drawer button:not(.row),
+      #requests button,
+      article button:not(.file) {
+        background: var(--soft);
+        color: var(--fg);
+      }
+      #drawer button:hover,
+      #requests button:hover {
+        outline: 1px solid var(--accent);
+      }
+      @media (forced-colors: active) {
+        #send,
+        button,
+        select,
+        input,
+        textarea {
+          border: 1px solid ButtonText;
+        }
       }
     </style>
   </head>
-  <body>
+  <body class="off">
     <header>
-      <label><input id="scope" type="checkbox" /><span id="all"></span></label
-      ><button id="refresh"></button>
+      <span id="brand">Paseo</span><button id="history"></button
+      ><button id="usage"></button><button id="refresh"></button
+      ><button id="settings"></button><button id="new"></button>
     </header>
-    <div><select id="sessions" aria-label="Session"></select></div>
     <small id="context"></small>
+    <select hidden id="sessions" aria-label="Sessions"></select>
     <section id="start">
       <h2 id="title"></h2>
       <p id="help"></p>
+      <section id="suggest"></section>
+      <h3 id="recent"></h3>
+      <section id="recents"></section>
     </section>
+    <button hidden id="historyButton"></button>
     <main id="messages" tabindex="0" hidden></main>
     <aside id="requests" hidden></aside>
-    <small role="alert" id="error"></small>
-    <textarea
-      id="text"
-      aria-label="Prompt"
-      maxlength="16000"
-      rows="4"
-    ></textarea>
-    <div>
-      <select id="provider" aria-label="Provider">
-        <option value="codex">Codex</option>
-        <option value="claude">Claude Code</option></select
-      ><small>Ctrl ↵</small><button id="stop" hidden></button
-      ><button id="send" disabled></button>
-    </div>
+    <small id="error" role="alert"></small>
+    <section id="compose">
+      <textarea
+        id="text"
+        rows="3"
+        aria-label="Prompt"
+        maxlength="16000"
+      ></textarea>
+      <div>
+        <button id="pick"></button
+        ><select id="provider" aria-label="Provider"></select
+        ><select id="model" aria-label="Model"></select
+        ><button id="stop" hidden></button><button id="send" disabled></button>
+      </div>
+    </section>
+    <footer>
+      <select id="mode" aria-label="Approval mode"></select
+      ><button id="info">?</button
+      ><button id="meter">
+        <progress max="100" hidden></progress><span></span>
+      </button>
+    </footer>
+    <section id="modeInfo"></section>
+    <section hidden id="drawer">
+      <div>
+        <h2 id="heading"></h2>
+        <button id="close">✕</button>
+      </div>
+      <section id="historyPage">
+        <input id="search" type="search" /><label
+          ><input type="checkbox" id="scope" /><span id="all"></span
+        ></label>
+        <section id="results"></section>
+      </section>
+      <section id="usagePage">
+        <button id="reload"></button>
+        <section id="stats"></section>
+      </section>
+      <section id="settingsPage">
+        <h3 id="folderTitle"></h3>
+        <select id="folders"></select>
+        <h3 id="defaults"></h3>
+        <select id="preferred"></select
+        ><label
+          ><input type="checkbox" id="showTools" /><span
+            id="toolLabel"
+          ></span></label
+        ><label
+          ><input type="checkbox" id="enter" /><span
+            id="enterLabel"
+          ></span></label
+        ><button id="advanced"></button><button id="tab"></button>
+      </section>
+    </section>
     <script nonce="NONCE">
       /*RENDER*/
       const api = acquireVsCodeApi(),
@@ -238,11 +755,382 @@
         last = null;
       const log = $("messages");
       $("stop").textContent = tr("Stop", "停止");
+      const prefs = api.getState?.() || {};
+      let rows = [],
+        providers = [],
+        meta = {},
+        account = null,
+        active,
+        activeTail = 80;
+      const save = () => api.setState?.(prefs);
+      const icons = {
+        history: "M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2",
+        usage: "M4 19v-5 M10 19V5 M16 19V9 M22 19V3",
+        settings:
+          "M3 6h5m4 0h9M3 18h10m4 0h4 M8 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+        new: "M5 12h14M12 5v14",
+        refresh:
+          "M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-15-2M4 14a8 8 0 0 0 15 2",
+        pick: "M8 12l7-7a4 4 0 0 1 6 6L11 21A6 6 0 0 1 3 13L14 2M7 15l10-10",
+      };
+      for (const [k, label] of Object.entries({
+        history: tr("History", "历史记录"),
+        usage: tr("Usage", "用量"),
+        settings: tr("Settings", "设置"),
+        new: fresh,
+        refresh: tr("Refresh", "刷新"),
+        pick: tr("Attach file reference", "引用文件"),
+      })) {
+        $(k).title = label;
+        $(k).setAttribute("aria-label", label);
+        $(k).innerHTML =
+          '<svg viewBox="0 0 24 24"><path d="' + icons[k] + '"/></svg>';
+      }
+      $("title").textContent = tr("What shall we work on?", "今天想做什么？");
+      $("help").textContent = tr(
+        "Drop a file here or start with a task.",
+        "拖入项目文件，或从下方任务开始。",
+      );
+      $("recent").textContent = tr("Recent sessions", "最近会话");
+      $("search").placeholder = tr(
+        "Search title, provider or folder",
+        "搜索标题、助手或目录",
+      );
+      $("folderTitle").textContent = tr("Workspace", "工作区");
+      $("defaults").textContent = tr("Preferred provider", "首选助手");
+      $("toolLabel").textContent = tr("Show tool activity", "显示工具活动");
+      $("enterLabel").textContent = tr(
+        "Enter to send · Shift+Enter for newline",
+        "回车发送 · Shift+回车换行",
+      );
+      $("advanced").textContent = tr("CLI settings ↗", "CLI 设置 ↗");
+      $("tab").textContent = tr("Open in editor ↗", "在编辑器标签页打开 ↗");
+      $("reload").textContent = tr("Refresh provider usage", "刷新账号用量");
+      $("advanced").onclick = () => api.postMessage({ type: "settings" });
+      $("tab").onclick = () => api.postMessage({ type: "tab" });
+      $("pick").onclick = () => api.postMessage({ type: "pick" });
+      $("historyButton").onclick = () => request("history");
+      $("folders").onchange = () => {
+        closeDrawer();
+        $("scope").checked = false;
+        request("scope");
+      };
+      function closeDrawer() {
+        $("drawer").hidden = true;
+      }
+      $("close").onclick = closeDrawer;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+      });
+      for (const name of ["history", "usage", "settings"])
+        $(name).onclick = () => {
+          if (!$("drawer").hidden && !$(name + "Page").hidden)
+            return closeDrawer();
+          $("drawer").hidden = false;
+          $("heading").textContent = $(name).title;
+          for (const page of ["history", "usage", "settings"])
+            $(page + "Page").hidden = page !== name;
+          if (name === "usage") {
+            stats();
+            api.postMessage({ type: "usage" });
+          }
+          if (name === "history") $("search").focus();
+        };
+      $("meter").onclick = $("usage").onclick;
+      $("reload").onclick = () => {
+        $("reload").disabled = true;
+        api.postMessage({ type: "usage", force: true });
+      };
+      $("preferred").onchange = () => {
+        prefs.provider = $("preferred").value;
+        save();
+        if (!current) {
+          $("provider").value = prefs.provider;
+          catalog();
+        }
+      };
+      for (const k of ["enter", "showTools"]) {
+        $(k).checked = prefs[k] ?? k === "showTools";
+        const change = () => {
+          prefs[k] = $(k).checked;
+          save();
+          log.classList.toggle("hideTools", !prefs.showTools);
+        };
+        $(k).onchange = change;
+        change();
+      }
+      function choose(id) {
+        if (busy) return;
+        closeDrawer();
+        $("sessions").value = id;
+        request("select");
+      }
+      $("new").onclick = () => choose("");
+      function historyList() {
+        const query = $("search").value.toLowerCase();
+        for (const key of ["recents", "results"]) {
+          const box = $(key);
+          box.replaceChildren();
+          const items =
+            key === "recents"
+              ? rows.slice(0, 4)
+              : rows.filter((a) =>
+                  [a.name, a.provider, a.cwd]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(query),
+                );
+          if (!items.length)
+            add(box, "small", tr("No matching sessions", "暂无匹配会话"));
+          for (const a of items) {
+            const b = add(box, "button", "");
+            b.className = "row";
+            b.onclick = () => choose(a.id);
+            add(b, "span", a.name);
+            add(
+              b,
+              "small",
+              [
+                a.provider,
+                a.status,
+                a.updatedAt ? new Date(a.updatedAt).toLocaleDateString() : null,
+              ]
+                .filter(Boolean)
+                .join(" · "),
+            );
+            b.title = a.cwd || a.name;
+          }
+        }
+      }
+      $("search").oninput = historyList;
+      for (const label of [
+        tr("Explain this project", "介绍这个项目"),
+        tr("Review my changes", "审查当前修改"),
+      ]) {
+        const b = add($("suggest"), "button", "↗  " + label);
+        b.onclick = () => {
+          $("text").value = label;
+          $("text").focus();
+        };
+      }
+      function catalog() {
+        meta = {};
+        meter();
+        $("model").replaceChildren(new Option(tr("Loading…", "加载中…"), ""));
+        $("mode").replaceChildren();
+        $("modeInfo").textContent = "";
+        const p = $("provider").value;
+        $("send").disabled = true;
+        if (p) api.postMessage({ type: "catalog", provider: p });
+        else
+          $("error").textContent = tr(
+            "No available providers. Refresh to retry.",
+            "没有可用助手，请刷新。",
+          );
+      }
+      $("provider").onchange = catalog;
+      function selectors() {
+        const p = providers.find((p) => p.provider === $("provider").value);
+        const model = $("model"),
+          mode = $("mode");
+        const modes = meta.modes || [];
+        model.replaceChildren(
+          new Option(
+            current
+              ? meta.model || active?.provider
+              : tr("Default model", "默认模型"),
+            "",
+          ),
+        );
+        if (!current)
+          for (const x of meta.models || [])
+            model.add(new Option(x.label || x.id, x.id));
+        mode.replaceChildren();
+        for (const x of modes) mode.add(new Option(x.label || x.id, x.id));
+        const suggested = ["bypassPermissions", "full-access"].includes(
+          p?.defaultMode,
+        )
+          ? "default"
+          : p?.defaultMode;
+        mode.value = current ? meta.mode : suggested;
+        if (!mode.value && current)
+          mode.add(
+            new Option(meta.mode || tr("Unknown", "未知"), "", true, true),
+          );
+        if (!mode.value && !current && modes.length) mode.selectedIndex = 0;
+        if (!modes.length && !current)
+          mode.add(new Option(tr("Modes unavailable", "模式不可用"), ""));
+        mode.title =
+          tr("Approval · ", "审批 · ") +
+          (modes.find((x) => x.id === mode.value)?.description || mode.value);
+        $("send").disabled = busy || !ready || (!current && !mode.value);
+        $("modeInfo").textContent =
+          !current && !mode.value
+            ? tr(
+                "Check Paseo SDK and local connection.",
+                "请检查 Paseo SDK 和本机连接。",
+              )
+            : "";
+        meter();
+      }
+      $("mode").onchange = () => {
+        const option = meta.modes?.find((x) => x.id === $("mode").value);
+        $("mode").title = option?.description || option?.label || "";
+        $("modeInfo").textContent = $("mode").title;
+        if (current && $("mode").value !== meta.mode) request("mode");
+      };
+      $("info").onclick = () => {
+        $("modeInfo").textContent = $("modeInfo").textContent
+          ? ""
+          : $("mode").title;
+      };
+      $("info").title = tr("Approval details", "审批说明");
+      function fmt(n) {
+        return Number.isFinite(n) ? n.toLocaleString() : "—";
+      }
+      function meter() {
+        const max = current
+          ? meta.max
+          : meta.models?.find((x) => x.id === $("model").value)?.max;
+        const used = current ? meta.used : null;
+        const pct = max && Number.isFinite(used) ? (100 * used) / max : null;
+        const bar = $("meter").querySelector("progress");
+        bar.hidden = pct === null;
+        if (!bar.hidden) bar.value = pct;
+        $("meter").querySelector("span").textContent =
+          tr("Context ", "上下文 ") +
+          (pct === null ? fmt(max) : pct.toFixed(1) + "%");
+        $("meter").title = fmt(used) + " / " + fmt(max) + " tokens";
+        if (!$("usagePage").hidden) stats();
+      }
+      $("model").onchange = meter;
+      function stats() {
+        const box = $("stats");
+        box.replaceChildren();
+        const part = add(box, "section", "");
+        add(part, "strong", tr("Context window", "上下文窗口"));
+        add(part, "p", $("meter").title);
+        if (current)
+          for (const [key, title] of Object.entries({
+            input: tr("Input", "输入"),
+            output: tr("Output", "输出"),
+            cached: tr("Cached", "缓存"),
+            cost: tr("Cost (USD)", "费用（美元）"),
+          }))
+            add(part, "small", title + "  " + fmt(meta[key]));
+        add(
+          part,
+          "small",
+          tr(
+            "Latest report · — means unavailable",
+            "最近一次上报 · — 表示未提供",
+          ),
+        );
+        add(box, "h3", tr("Account quotas", "账号额度"));
+        if (!account?.length) add(box, "p", tr("No report yet", "暂无报告"));
+        for (const a of account || []) {
+          const r = add(box, "section", "");
+          add(r, "strong", [a.label, a.plan].filter(Boolean).join(" · "));
+          if (a.fetchedAt)
+            add(r, "small", new Date(a.fetchedAt).toLocaleString());
+          if (!a.windows.length && !a.balances.length)
+            add(r, "p", a.status || "—");
+          for (const w of a.windows) {
+            const pct =
+              w.usedPct ??
+              (Number.isFinite(w.remainingPct) ? 100 - w.remainingPct : null);
+            add(
+              r,
+              "p",
+              w.label + " · " + tr("Used ", "已用 ") + fmt(pct) + "%",
+            );
+            if (Number.isFinite(pct)) {
+              const b = add(r, "progress", "");
+              b.max = 100;
+              b.value = pct;
+            }
+            if (w.resetsAt)
+              add(
+                r,
+                "small",
+                tr("Resets ", "重置 ") + new Date(w.resetsAt).toLocaleString(),
+              );
+          }
+          for (const b of a.balances)
+            add(
+              r,
+              "small",
+              b.label + " · " + fmt(b.remaining) + " " + (b.unit || ""),
+            );
+        }
+      }
+      document.ondragover = (e) => {
+        e.preventDefault();
+        document.body.classList.add("drag");
+      };
+      document.ondragleave = () => document.body.classList.remove("drag");
+      document.ondrop = (e) => {
+        e.preventDefault();
+        document.body.classList.remove("drag");
+        const d = e.dataTransfer;
+        const text =
+          d.getData("text/uri-list") ||
+          d.getData("text/plain") ||
+          Array.from(d.files)
+            .map((f) => f.path || "")
+            .join("\n");
+        if (text) api.postMessage({ type: "drop", text });
+        else
+          $("error").textContent = tr(
+            "Use the paperclip to pick a remote file.",
+            "请用回形针选择远程文件。",
+          );
+      };
+      function fileLinks(node) {
+        const walker = document.createTreeWalker(node, 4);
+        const texts = [];
+        while (walker.nextNode())
+          if (!walker.currentNode.parentElement.closest("pre,button"))
+            texts.push(walker.currentNode);
+        for (const text of texts) {
+          const re =
+            /\[([^\]\n]+)\]\(([^)\n]+)\)|(?:[\w./-]+\.[\w]+)(?:#L|:)\d+(?::\d+)?/g;
+          let i = 0;
+          const f = document.createDocumentFragment();
+          for (const match of text.data.matchAll(re)) {
+            const path = match[2] || match[0];
+            if (/:\/\//.test(path) || text.data[match.index - 1] === "!")
+              continue;
+            f.append(text.data.slice(i, match.index));
+            const b = add(f, "button", match[1] || path);
+            b.className = "file";
+            b.title = path;
+            b.onclick = () => api.postMessage({ type: "open", text: path });
+            i = match.index + match[0].length;
+          }
+          if (i) {
+            f.append(text.data.slice(i));
+            text.replaceWith(f);
+          }
+        }
+      }
+
       function lock(value) {
         busy = value;
-        for (const key of ["refresh", "sessions", "scope", "provider", "stop"])
+        for (const key of [
+          "refresh",
+          "sessions",
+          "scope",
+          "provider",
+          "stop",
+          "mode",
+          "model",
+          "folders",
+          "new",
+          "historyButton",
+        ])
           $(key).disabled = value;
-        $("send").disabled = value || !ready;
+        $("send").disabled = value || !ready || (!current && !$("mode").value);
       }
       function request(type, request) {
         if (
@@ -255,10 +1143,17 @@
         api.postMessage({
           type,
           request,
+          mode: $("mode").value,
+          model: $("model").value,
           id: $("sessions").value,
           all: $("scope").checked,
           provider: $("provider").value,
-          text: type === "send" ? sentText : "",
+          text:
+            type === "send"
+              ? sentText
+              : type === "scope"
+                ? $("folders").value
+                : "",
         });
       }
       $("scope").onchange = () => request("scope");
@@ -267,7 +1162,11 @@
       $("send").onclick = () => request("send");
       $("stop").onclick = () => request("stop");
       $("text").onkeydown = (e) => {
-        if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === "Enter")
+        if (
+          !e.isComposing &&
+          (e.ctrlKey || e.metaKey || (prefs.enter && !e.shiftKey)) &&
+          e.key === "Enter"
+        )
           request("send");
       };
       function add(parent, tag, text) {
@@ -303,7 +1202,8 @@
             last = { ...e, node: add(article, "section", "") };
           }
           changed.add(last);
-          while (log.children.length > 160) log.firstChild.remove();
+          while (log.children.length > Math.max(160, activeTail))
+            log.firstChild.remove();
         }
         for (const item of changed) {
           if (item.role !== "assistant") {
@@ -311,6 +1211,7 @@
             continue;
           }
           item.node.innerHTML = window.renderMarkdown(item.text);
+          fileLinks(item.node);
           for (const pre of item.node.querySelectorAll("pre")) {
             const button = document.createElement("button");
             button.textContent = tr("Copy code", "复制代码");
@@ -347,6 +1248,37 @@
         }
       }
       window.addEventListener("message", ({ data: m }) => {
+        if ("usage" in m) {
+          account = m.usage;
+          $("reload").disabled = false;
+          stats();
+          return;
+        }
+        if (m.notice) {
+          $("error").textContent = m.notice;
+          return;
+        }
+        if (m.mention) {
+          closeDrawer();
+          const t = $("text");
+          t.setRangeText(
+            "@" +
+              (/\s/.test(m.mention) ? JSON.stringify(m.mention) : m.mention) +
+              " ",
+            t.selectionStart,
+            t.selectionEnd,
+            "end",
+          );
+          t.focus();
+          return;
+        }
+        if (m.catalog) {
+          if (!current && m.catalog === $("provider").value) {
+            meta = m.options;
+            selectors();
+          }
+          return;
+        }
         if (m.sent) {
           if ($("text").value === sentText) $("text").value = "";
           drafts.delete(current);
@@ -357,11 +1289,22 @@
           return;
         }
         if (m.offline) {
+          document.body.classList.add("off");
           $("error").textContent = tr("Reconnecting…", "正在重新连接…");
+          return;
+        }
+        if (m.error === "Mode change cancelled.") {
+          selectors();
+          lock(false);
+          $("error").textContent = tr(
+            "Mode change cancelled",
+            "已取消模式切换",
+          );
           return;
         }
         if (m.error) {
           ready = false;
+          document.body.classList.add("off");
           $("error").textContent = m.error;
           if (m.manual !== false) lock(false);
           return;
@@ -384,13 +1327,55 @@
         current = list.value = m.id;
         const agent = m.agents.find((a) => a.id === current);
         $("scope").checked = m.all;
+        document.body.classList.remove("off");
+        active = agent;
+        rows = m.agents
+          .slice()
+          .sort(
+            (a, b) =>
+              (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0),
+          );
+        historyList();
+        $("folders").replaceChildren(
+          ...(m.folders || [m.folder]).map((f) => new Option(f, f)),
+        );
+        $("folders").value = m.working || m.folder;
         $("provider").hidden = !!current;
         $("stop").hidden = !current;
+        $("model").hidden = !!current;
         $("start").hidden = !!current;
         log.hidden = !current;
-        $("context").textContent = [agent?.provider, agent?.status, m.folder]
+        activeTail = m.tail || 80;
+        $("historyButton").hidden = !current || activeTail >= 640;
+        $("historyButton").textContent =
+          tr("Load earlier · ", "加载更早记录 · ") + activeTail * 2;
+        $("brand").textContent = agent?.name || "Paseo";
+        $("brand").title = agent?.name || "Paseo";
+        $("context").textContent = [
+          m.host,
+          m.folder?.split("/").pop(),
+          agent?.provider,
+          m.meta?.model,
+          agent?.status,
+        ]
           .filter(Boolean)
-          .join(" · ");
+          .join("  ·  ");
+        $("context").title = m.folder || "";
+        providers = m.providers || [];
+        const previous = $("provider").value;
+        for (const key of ["provider", "preferred"]) {
+          const select = $(key);
+          select.replaceChildren(
+            ...providers.map((p) => new Option(p.label, p.provider)),
+          );
+          select.value =
+            (key === "provider" && previous) || prefs.provider || "codex";
+          if (!select.value && providers.length) select.selectedIndex = 0;
+        }
+        if (current) {
+          meta = m.meta || {};
+          selectors();
+        } else if (m.providers) catalog();
         review(m.permissions || []);
         lock(false);
       });

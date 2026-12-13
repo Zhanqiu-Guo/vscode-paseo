@@ -2,9 +2,13 @@
 
 [English](README.md) · [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases) · [Paseo CLI 文档](https://paseo.sh/docs/cli.md)
 
-在 VS Code 里启动 Codex 或 Claude Code，切换会话并查看最近的输出。通过 Remote SSH 使用时，扩展和 Paseo 都在同一台远程主机运行，无需额外转发端口或启用中继。
+在 VS Code 里启动 Codex、Claude Code 或 Antigravity，切换会话并查看最近的输出。通过 Remote SSH 使用时，扩展和 Paseo 都在同一台远程主机运行，无需额外转发端口或启用中继。
 
 这是独立开发的非官方扩展。请另外安装 Paseo 和需要的编程助手。
+
+[完整使用指南](docs/guide.zh-CN.md) · 安装与升级、历史、审批、文件引用、用量和排错。以下截图使用模拟数据。
+
+![Paseo sidebar](docs/images/start-dark.png) ![Chat](docs/images/chat-light.png) ![Usage](docs/images/usage-dark.png)
 
 ## 快速开始
 

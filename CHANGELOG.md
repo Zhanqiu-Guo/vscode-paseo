@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — Preview
+
+- Discover available providers including Antigravity, select models and change native approval modes.
+- Add searchable sessions, editor tabs, file and selection references, and worktree matching.
+- Show reported context, token metrics and account quotas separately.
+- Pair foregrounds and backgrounds for four VS Code theme families. Add English and Chinese guides.
+
 ## 0.2.0 — Preview
 
 - Follow the selected timeline and retry after disconnects. Hide the sidebar to close the stream.

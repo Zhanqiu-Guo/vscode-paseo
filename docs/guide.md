@@ -1,0 +1,19 @@
+# Using Sidebar for Paseo
+
+[中文指南](guide.zh-CN.md) · [Overview](../README.md)
+
+## Install and upgrade
+
+Connect to the host that runs Paseo. In a trusted workspace check `node -v`, `paseo status` and `paseo provider ls`. Use Node 22.22+ with the npm CLI and its SDK. Download a [VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases), run **Extensions: Install from VSIX…** and confirm installation on the SSH host. If the VSIX is on the remote machine, run `code --install-extension /path/to/vscode-paseo-0.3.0.vsix` there. Upgrade 0.2 in place. Disable the old prototype `local-tools.paseo-sidebar` if installed. Save drafts before **Developer: Reload Window**.
+
+## Start a session
+
+Open Paseo in the Activity Bar or run **Paseo: Open in Editor**. Check the host and folder. Press **+**, choose a provider, model and approval mode, then send with Ctrl+Enter or Cmd+Enter. Follow-ups queue behind the current turn. Stop interrupts the selected session.
+
+- **Approvals** Use **?** for the provider description. Changes apply on first send for new sessions and immediately for existing ones. Auto-review in Codex and Auto in Claude or Antigravity follow different provider rules. Antigravity starts with Default when the host default is Full access. Review elevated modes in the confirmation dialog. No global defaults are changed.
+- **History** Search non-archived sessions by title, provider or path. All projects includes other folders on this daemon. Follow-ups run in the original folder. Load earlier events in steps from 80 to 640.
+- **Settings** Choose a multi-root folder, preferred provider, tool visibility and Enter behavior. Open a worktree root for an exact match. New sessions reuse a single matching Paseo workspace or use the chosen directory.
+- **Usage** Click the chart or context indicator. The top section shows the latest reported context occupancy and token metrics. Account limits and reset times appear separately. A dash indicates missing data. Refresh to request updated account reports.
+- **References** Drop a workspace file, use the paperclip, or select code and run **Paseo: Add Reference to Chat**. This inserts a path and optional line range, not the file contents. Save changes first. Click a local Markdown link or a path like `src/main.ts:12` to jump to a line. Paths outside the selected folder are rejected.
+
+If Antigravity is missing, run `paseo provider diagnostic antigravity` and `paseo provider models antigravity` on the extension host, check login and PATH, then refresh. Metadata requires a local socket or loopback endpoint and a compatible SDK alongside the CLI. Custom wrappers and password-protected TCP connections may limit discovery. Do not send secrets on shared machines. Prompts can appear in process arguments.

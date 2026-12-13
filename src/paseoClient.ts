@@ -1,3 +1,22 @@
+import { canonical } from "./files";
+import { existsSync } from "node:fs";
+export type Provider = { provider: string; label: string; defaultMode: string };
+export type Choice = {
+  id: string;
+  label: string;
+  description?: string;
+  permissionTier?: string;
+  max?: number;
+};
+export type Meta = {
+  model?: string;
+  mode?: string;
+  provider?: string;
+  modes?: Choice[];
+  models?: Choice[];
+  used?: number;
+  max?: number;
+};
 import { spawn, execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve, delimiter, dirname } from "node:path";
@@ -9,6 +28,7 @@ export type Agent = {
   provider: string;
   status: string;
   cwd: string;
+  updatedAt?: string;
 };
 export type Execute = (args: string[]) => Promise<string>;
 
@@ -62,19 +82,29 @@ export class PaseoClient {
           a &&
           validId(a.id) &&
           typeof a.cwd === "string" &&
-          (all ||
-            resolve(a.cwd.replace(/^~(?=\/|$)/, homedir())) ===
-              resolve(folder)),
+          (all || canonical(a.cwd) === canonical(folder)),
       )
-      .map(({ id, name, provider, status, cwd }) => ({
+      .map(({ id, name, provider, status, cwd, updatedAt }) => ({
         id,
         name: name && name !== "-" ? name : id.slice(0, 8),
         provider,
         status,
+        updatedAt,
         cwd,
       }));
   }
-  async send(folder: string, id: string, provider: string, text: string) {
+  async send(
+    folder: string,
+    id: string,
+    provider: string,
+    text: string,
+    options?: {
+      workspace?: string;
+      model?: string;
+      mode?: string;
+      allowed: string[];
+    },
+  ) {
     if (
       typeof text !== "string" ||
       !text.trim() ||
@@ -95,17 +125,26 @@ export class PaseoClient {
       ]);
       return id;
     }
-    if (!isAbsolute(folder) || !["codex", "claude"].includes(provider))
+    if (
+      !isAbsolute(folder) ||
+      !validId(provider) ||
+      !(options?.allowed ?? ["codex", "claude", "antigravity"]).includes(
+        provider,
+      )
+    )
       throw Error("Select a folder and provider");
     const result = json(
       await this.execute([
         "run",
         "--json",
         "--no-wait",
-        "--cwd",
-        folder,
+        ...(options?.workspace
+          ? ["--workspace", options.workspace]
+          : ["--cwd", folder]),
         "--provider",
         provider,
+        ...(options?.model ? ["--model", options.model] : []),
+        ...(options?.mode ? ["--mode", options.mode] : []),
         "--",
         text,
       ]),
@@ -152,6 +191,102 @@ export class PaseoClient {
   async stop(id: string) {
     if (!validId(id)) throw Error("Invalid session");
     await this.execute(["stop", id]);
+  }
+  async workspace(folder: string) {
+    const rows = json(await this.execute(["workspace", "ls", "--json"]));
+    const matches = rows.filter(
+      (r: any) =>
+        typeof r.cwd === "string" &&
+        canonical(r.cwd) === canonical(folder) &&
+        validId(r.workspaceId) &&
+        !r.background,
+    );
+    return matches.length === 1 ? matches[0].workspaceId : undefined;
+  }
+  async providers(): Promise<Provider[]> {
+    const rows = json(await this.execute(["provider", "ls", "--json"]));
+    return rows
+      .filter(
+        (p: Provider & { status: string; enabled: string }) =>
+          validId(p.provider) &&
+          p.enabled === "Enabled" &&
+          p.status === "available",
+      )
+      .map(({ provider, label, defaultMode }: Provider) => ({
+        provider,
+        label,
+        defaultMode,
+      }));
+  }
+  async usage(refresh = false) {
+    const rows = json(
+      await this.execute([
+        "usage",
+        "--json",
+        ...(refresh ? ["--refresh"] : []),
+      ]),
+    );
+    return rows.map(({ sourceLabel, fetchedAt, report }: any) => ({
+      label: sourceLabel,
+      fetchedAt,
+      status: report?.status,
+      plan: report?.planLabel,
+      windows:
+        report?.windows?.map(
+          ({ label, usedPct, remainingPct, resetsAt }: any) => ({
+            label,
+            usedPct,
+            remainingPct,
+            resetsAt,
+          }),
+        ) || [],
+      balances:
+        report?.balances?.map(({ label, remaining, unit }: any) => ({
+          label,
+          remaining,
+          unit,
+        })) || [],
+    }));
+  }
+  async mode(id: string, value: string) {
+    if (!validId(id) || !validId(value)) throw Error("Invalid session or mode");
+    await this.execute(["agent", "mode", id, value, "--json"]);
+  }
+  async metadata(setting: string, target: string): Promise<Meta> {
+    try {
+      const { listen } = json(await this.execute(["status", "--json"]));
+      if (!listen) throw Error();
+      const { file, home, env } = environment(setting);
+      const path = isAbsolute(file)
+        ? file
+        : env.PATH.split(delimiter)
+            .map((dir) => join(dir, file))
+            .find((f) => existsSync(f));
+      if (!path) throw Error();
+      const result = await promisify(execFile)(
+        "node",
+        [join(__dirname, "snapshot.js"), path, listen, target],
+        { env, cwd: home, timeout: 9000 },
+      );
+      return json(result.stdout);
+    } catch {
+      if (target.startsWith("provider:")) {
+        const models = json(
+          await this.execute(["provider", "models", target.slice(9), "--json"]),
+        );
+        return {
+          models: models.map(({ id, model }: any) => ({ id, label: model })),
+          modes: [],
+        };
+      }
+      const a = json(await this.execute(["inspect", target, "--json"]));
+      return {
+        model: a.Model,
+        mode: a.Mode,
+        modes: a.AvailableModes || [],
+        provider: a.Provider,
+      };
+    }
   }
   logs(id: string) {
     if (!validId(id)) throw Error("Invalid session");
@@ -207,12 +342,13 @@ export function follow(
   id: string,
   receive: (e: Entry) => void,
   failed: () => void,
+  tail = 80,
 ) {
   if (!validId(id)) throw Error("Invalid session");
   const { file, home, env } = environment(setting);
   const child = spawn(
     file,
-    ["logs", id, "--follow", "--tail", "80", "--json"],
+    ["logs", id, "--follow", "--tail", String(tail), "--json"],
     { cwd: home, env, stdio: ["ignore", "pipe", "pipe"] },
   );
   let closed = false,

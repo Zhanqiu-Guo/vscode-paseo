@@ -265,3 +265,164 @@ test("extension connects the built webview, switches sessions and releases its s
     client.runner = runner;
   }
 });
+test("native provider discovery and explicit Auto in a matched worktree", async () => {
+  const calls = [];
+  const c = new PaseoClient(async (a) => {
+    calls.push(a);
+    if (a[0] === "provider")
+      return JSON.stringify([
+        {
+          provider: "antigravity",
+          label: "Antigravity",
+          status: "available",
+          enabled: "Enabled",
+        },
+        { provider: "other", enabled: "Disabled", status: "available" },
+      ]);
+    if (a[0] === "workspace")
+      return JSON.stringify([
+        { cwd: folder + "-backup", workspaceId: "other" },
+        { cwd: folder, workspaceId: "exact" },
+      ]);
+    return '{"id":"a"}';
+  });
+  const providers = await c.providers();
+  assert.deepEqual(
+    providers.map((p) => p.provider),
+    ["antigravity"],
+  );
+  const workspace = await c.workspace(folder);
+  assert.equal(workspace, "exact");
+  await c.send(folder, "", "antigravity", "test", {
+    workspace,
+    mode: "auto",
+    model: "chosen",
+    allowed: ["antigravity"],
+  });
+  assert.deepEqual(calls.at(-1), [
+    "run",
+    "--json",
+    "--no-wait",
+    "--workspace",
+    "exact",
+    "--provider",
+    "antigravity",
+    "--model",
+    "chosen",
+    "--mode",
+    "auto",
+    "--",
+    "test",
+  ]);
+  await c.mode("a", "auto-review");
+  assert.deepEqual(calls.at(-1), [
+    "agent",
+    "mode",
+    "a",
+    "auto-review",
+    "--json",
+  ]);
+});
+test("usage projection excludes account and icon, preserves zero and missing values", async () => {
+  const c = new PaseoClient(async () =>
+    JSON.stringify([
+      {
+        account: "private",
+        icon: "private",
+        report: { windows: [{ usedPct: 0 }, {}] },
+      },
+    ]),
+  );
+  const [r] = await c.usage();
+  assert.ok(!JSON.stringify(r).includes("private"));
+  assert.equal(r.windows[0].usedPct, 0);
+  assert.equal(r.windows[1].usedPct, undefined);
+});
+test("line navigation stays inside the workspace, including symlinks", () => {
+  const fs = require("node:fs"),
+    { locate } = require("../out/files");
+  const dir = fs.mkdtempSync(join(require("node:os").tmpdir(), "paseo-links-"));
+  try {
+    fs.writeFileSync(join(dir, "a.ts"), "hello");
+    fs.symlinkSync(__filename, join(dir, "outside.ts"));
+    assert.equal(locate(dir, "a.ts#L2-L5").line, 2);
+    assert.equal(locate(dir, "a.ts:8:3").line, 8);
+    assert.equal(locate(dir, "outside.ts"), undefined);
+    assert.equal(locate(dir, __filename), undefined);
+  } finally {
+    for (const f of ["a.ts", "outside.ts"]) fs.unlinkSync(join(dir, f));
+    fs.rmdirSync(dir);
+  }
+});
+test("history, mode defaults, account and context display, file and line references", () => {
+  const html = require("fs")
+    .readFileSync("webview/panel.html", "utf8")
+    .replaceAll("LANGUAGE", "zh")
+    .replace("/*RENDER*/", () =>
+      require("fs").readFileSync("out/render.js", "utf8"),
+    );
+  const calls = [];
+  const { window: w } = new JSDOM(html, {
+    runScripts: "dangerously",
+    beforeParse(w) {
+      w.acquireVsCodeApi = () => ({ postMessage: (m) => calls.push(m) });
+    },
+  });
+  const send = (data) =>
+    w.dispatchEvent(new w.MessageEvent("message", { data }));
+  const el = (id) => w.document.getElementById(id);
+  const start = {
+    id: "",
+    folder,
+    agents: [{ id: "a", name: "Readme", cwd: folder }],
+    providers: [
+      {
+        provider: "antigravity",
+        label: "Antigravity",
+        defaultMode: "full-access",
+      },
+    ],
+  };
+  send(start);
+  send({
+    catalog: "antigravity",
+    options: {
+      modes: [
+        { id: "full-access", label: "Full access" },
+        { id: "default", label: "Default" },
+        { id: "auto", label: "Auto" },
+      ],
+    },
+  });
+  assert.equal(el("mode").value, "default");
+  el("mode").value = "auto";
+  el("mode").onchange();
+  send({ mention: "src/main.ts#L3" });
+  assert.match(el("text").value, /@src\/main.ts#L3/);
+  el("send").click();
+  assert.equal(calls.at(-1).mode, "auto");
+  send({ ...start, id: "a", meta: { used: 100, max: 200 } });
+  assert.match(el("meter").textContent, /50.0%/);
+  send({
+    id: "a",
+    stream: [{ role: "assistant", text: "[main](src/main.ts#L3)" }],
+  });
+  w.document.querySelector(".file").click();
+  assert.equal(calls.at(-1).text, "src/main.ts#L3");
+  el("history").click();
+  el("search").value = "missing";
+  el("search").oninput();
+  assert.ok(!el("results").querySelector("button"));
+  el("usage").click();
+  send({
+    usage: [
+      {
+        label: "Codex",
+        windows: [{ label: "Weekly", usedPct: 0 }],
+        balances: [],
+      },
+    ],
+  });
+  assert.match(el("stats").textContent, /Weekly.*0%/);
+  w.close();
+});

@@ -12,3 +12,5 @@ CONTRIBUTING.md
 
 scripts/**
 webview/render.js
+
+docs/**
