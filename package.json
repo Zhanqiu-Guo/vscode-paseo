@@ -1,0 +1,85 @@
+{
+  "name": "vscode-paseo",
+  "displayName": "Sidebar for Paseo (Unofficial)",
+  "description": "Manage Codex and Claude Code sessions in a VS Code sidebar through the Paseo CLI, including over Remote SSH.",
+  "version": "0.1.0",
+  "publisher": "zhanqiu-guo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Zhanqiu-Guo/vscode-paseo.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "Paseo",
+    "Codex",
+    "Claude Code",
+    "Remote SSH"
+  ],
+  "icon": "assets/icon.png",
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "paseoSidebar",
+          "title": "Paseo",
+          "icon": "assets/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "paseoSidebar": [
+        {
+          "id": "paseoSidebar.chat",
+          "type": "webview",
+          "name": "Paseo Chat"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Sidebar for Paseo",
+      "properties": {
+        "paseoSidebar.executable": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the trusted Paseo executable on the extension host. Leave blank for auto-detection."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --pre-release"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "4.1.1",
+    "jsdom": "26.1.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "minimatch": "11.0.13"
+  }
+}

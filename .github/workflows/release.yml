@@ -1,0 +1,41 @@
+name: GitHub prerelease
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run package
+      - run: sha256sum *.vsix > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: |
+            *.vsix
+            SHA256SUMS
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension
+      - run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "Sidebar for Paseo $GITHUB_REF_NAME" --notes "Install the VSIX with Extensions: Install from VSIX in VS Code. Requires a configured Paseo daemon on the extension host." *.vsix SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}

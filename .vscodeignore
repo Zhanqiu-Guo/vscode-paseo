@@ -1,0 +1,11 @@
+.github/**
+src/**
+tests/**
+node_modules/**
+.gitignore
+.vscodeignore
+tsconfig.json
+package-lock.json
+assets/icon.svg
+CONTRIBUTING.md
+*.vsix

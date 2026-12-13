@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="LANGUAGE">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'nonce-NONCE'; style-src 'nonce-NONCE'"
+    />
+    <style nonce="NONCE">
+      body {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 12px;
+        box-sizing: border-box;
+      }
+      div {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      select,
+      textarea,
+      button {
+        font: inherit;
+        color: var(--vscode-input-foreground);
+        background: var(--vscode-input-background);
+        border: 1px solid var(--vscode-widget-border, transparent);
+        border-radius: 4px;
+        padding: 6px;
+        min-width: 0;
+      }
+      select {
+        flex: 1;
+      }
+      button {
+        cursor: pointer;
+        white-space: nowrap;
+        background: var(--vscode-button-secondaryBackground);
+        color: var(--vscode-button-secondaryForeground);
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      #send {
+        background: var(--vscode-button-background);
+        color: var(--vscode-button-foreground);
+        padding-inline: 18px;
+      }
+      small {
+        color: var(--vscode-descriptionForeground);
+        overflow-wrap: anywhere;
+      }
+      main {
+        flex: 1;
+        overflow: auto;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 55px;
+        max-height: 40vh;
+      }
+      #error {
+        color: var(--vscode-errorForeground);
+        max-height: 25vh;
+        overflow: auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      label {
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+      }
+      #context {
+        border-bottom: 1px solid var(--vscode-panel-border);
+        padding-bottom: 9px;
+      }
+      main {
+        font-family: var(--vscode-editor-font-family, monospace);
+        font-size: 12px;
+      }
+      #start {
+        margin: auto 4px;
+        line-height: 1.6;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 500;
+        margin: 0;
+      }
+      [hidden] {
+        display: none;
+      }
+      button:hover {
+        filter: brightness(1.14);
+      }
+      :focus-visible {
+        outline: 1px solid var(--vscode-focusBorder);
+        outline-offset: 1px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <label><input id="scope" type="checkbox" /><span id="all"></span></label
+      ><button id="refresh"></button>
+    </header>
+    <div><select id="sessions" aria-label="Session"></select></div>
+    <small id="context"></small>
+    <section id="start">
+      <h2 id="title"></h2>
+      <p id="help"></p>
+    </section>
+    <main id="messages" tabindex="0" hidden></main>
+    <small role="alert" id="error"></small>
+    <textarea
+      id="text"
+      aria-label="Prompt"
+      maxlength="16000"
+      rows="4"
+    ></textarea>
+    <div>
+      <select id="provider" aria-label="Provider">
+        <option value="codex">Codex</option>
+        <option value="claude">Claude Code</option></select
+      ><small>Ctrl ↵</small><button id="send" disabled></button>
+    </div>
+    <script nonce="NONCE">
+      const api = acquireVsCodeApi(),
+        $ = (id) => document.getElementById(id);
+      const tr = (en, zh) => (document.documentElement.lang === "zh" ? zh : en);
+      const fresh = tr("＋ New session", "＋ 新对话");
+      $("title").textContent = tr("Start a session", "开始新对话");
+      $("help").textContent = tr(
+        "Choose a provider below or pick a session above. Check the working folder before sending.",
+        "在下方选择助手，或在上方打开已有会话。发送前请确认工作目录。",
+      );
+      $("text").placeholder = tr("Ask about your project…", "输入任务或追问…");
+      $("all").textContent = tr("All projects", "所有项目");
+      $("send").textContent = tr("Send", "发送");
+      $("refresh").textContent = tr("Refresh", "刷新");
+      let current = "",
+        ready = false,
+        busy = false,
+        drafts = new Map();
+      function lock(value) {
+        busy = value;
+        for (const key of ["refresh", "sessions", "scope", "text", "provider"])
+          $(key).disabled = value;
+        $("send").disabled = value || !ready;
+      }
+      function request(type) {
+        if (
+          busy ||
+          (type === "send" && (!$("text").value.trim() || $("send").disabled))
+        )
+          return;
+        lock(true);
+        api.postMessage({
+          type,
+          id: $("sessions").value,
+          all: $("scope").checked,
+          provider: $("provider").value,
+          text: type === "send" ? $("text").value : "",
+        });
+      }
+      $("scope").onchange = () => request("scope");
+      $("refresh").onclick = () => request("refresh");
+      $("sessions").onchange = () => request("select");
+      $("send").onclick = () => request("send");
+      $("text").onkeydown = (e) => {
+        if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === "Enter")
+          request("send");
+      };
+      window.addEventListener("message", ({ data: m }) => {
+        if (m.sent) {
+          $("text").value = "";
+          drafts.delete(current);
+          return;
+        }
+        if (m.error) {
+          ready = false;
+          $("error").textContent = m.error;
+          lock(false);
+          return;
+        }
+        if (!m.agents) return;
+        ready = true;
+        $("error").textContent = "";
+        const list = $("sessions"),
+          log = $("messages"),
+          follow =
+            current !== m.id ||
+            log.scrollHeight - log.scrollTop - log.clientHeight < 50;
+        if (current !== m.id) {
+          drafts.set(current, $("text").value);
+          $("text").value = drafts.get(m.id) || "";
+        }
+        list.replaceChildren(new Option(fresh, ""));
+        for (const a of m.agents)
+          list.add(new Option(a.status + " · " + a.name, a.id));
+        current = list.value = m.id;
+        const agent = m.agents.find((a) => a.id === current);
+        $("scope").checked = m.all;
+        $("provider").hidden = !!current;
+        $("start").hidden = !!current;
+        log.hidden = !current;
+        $("context").textContent = [agent?.provider, agent?.status, m.folder]
+          .filter(Boolean)
+          .join(" · ");
+        const content = m.log || tr("Waiting for output…", "等待回复…");
+        if (log.textContent !== content) log.textContent = content;
+        if (follow) log.scrollTop = log.scrollHeight;
+        lock(false);
+      });
+      request("refresh");
+    </script>
+  </body>
+</html>

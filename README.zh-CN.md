@@ -1,0 +1,33 @@
+# Paseo 侧边栏
+
+[English](README.md) · [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases) · [Paseo CLI 文档](https://paseo.sh/docs/cli.md)
+
+在 VS Code 里启动 Codex 或 Claude Code，切换会话并查看最近的输出。通过 Remote SSH 使用时，扩展和 Paseo 都在同一台远程主机运行，无需额外转发端口或启用中继。
+
+这是独立开发的非官方扩展。请另外安装 Paseo 和需要的编程助手。
+
+## 快速开始
+
+1. 使用 VS Code 1.85 或更高版本打开受信任的项目。使用 Remote SSH 时，请先连到运行 Paseo 的计算节点。
+2. 在集成终端执行 `paseo status`。如需安装，请参考 [Paseo 官方指南](https://paseo.sh/docs)，并在同一台机器上登录编程助手。
+3. 从 Releases 下载 VSIX。在命令面板运行 **Extensions: Install from VSIX…**，选择安装包。使用远程窗口时，确认扩展已安装在 SSH 主机上。
+4. 在活动栏打开 **Paseo**，确认工作目录，选择助手并按 Ctrl+Enter 或 Cmd+Enter 发送。例如「请介绍测试目录的结构，不要改文件」。
+
+新对话使用当前窗口的第一个文件夹。勾选「所有项目」可查看同一服务中其他目录的会话。追问会在原会话的目录中排队执行。点击「刷新」可发现其他窗口新建的会话。
+
+## 兼容性与限制
+
+- 已在 Linux 上连接 Paseo CLI 0.21.2。Windows 可以通过 Remote SSH 连接 Linux。尚未验证 Windows 原生 CLI 和 macOS。
+- 找不到程序时，在本地或远程用户设置中把 `paseoSidebar.executable` 设为可信程序的绝对路径。确认扩展宿主可找到 Node，并在同一账号运行 `paseo ls --global`。
+- 选中会话后，侧边栏会定时刷新最近 80 条纯文本记录。权限审批请在 Paseo 中处理。超时后请先检查任务状态，避免重复发送。
+- 集群作业到期可能导致服务停止。切换节点后请重新检查服务。
+
+## 隐私与权限
+
+扩展在本地筛选服务返回的会话信息，不收集遥测数据。草稿仅保存在当前侧边栏内存中。提示词通过进程参数传递，在部分共享主机上可能对其他用户可见，请勿输入密钥。Paseo 和模型服务可能按自身设置保留对话、访问文件、执行操作并产生费用。
+
+## 开发
+
+使用 Node.js 22.22 或更新版本，依次运行 `npm ci --ignore-scripts`、`npm test`、`npm run package`。详见 [贡献指南](CONTRIBUTING.md)。
+
+采用 MIT 许可证。感谢 [Paseo](https://github.com/getpaseo/paseo) 提供 CLI。

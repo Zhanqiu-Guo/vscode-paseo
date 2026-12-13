@@ -1,0 +1,33 @@
+# Sidebar for Paseo
+
+[简体中文](README.zh-CN.md) · [Download the VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases) · [Paseo CLI](https://paseo.sh/docs/cli.md)
+
+Start a Codex or Claude Code task, switch between sessions and follow the latest output from a VS Code sidebar. With Remote SSH, the extension and Paseo run on the same remote machine. No extra port forwarding or relay is required.
+
+This is an independent, unofficial extension. Paseo and the model providers are installed separately.
+
+## Try the alpha
+
+1. Open a trusted project folder in VS Code 1.85 or later. For Remote SSH, connect to the machine running the daemon first.
+2. In the integrated terminal, run `paseo status`. If needed, follow the [Paseo setup guide](https://paseo.sh/docs) and sign in to your preferred provider on that machine.
+3. Download the VSIX from Releases. Run **Extensions: Install from VSIX…** and select the file. In a remote window, confirm the extension is installed under **SSH**.
+4. Choose **Paseo** in the Activity Bar. Check the displayed directory, choose a provider and send a prompt with Ctrl+Enter or Cmd+Enter. For example, try “Summarize the test layout without changing files.”
+
+The first folder in a multi-root window is the starting directory. **All projects** also lists sessions in other folders on this daemon. A follow-up uses the selected session’s own directory and queues behind ongoing work. Refresh to discover sessions created elsewhere.
+
+## Compatibility and troubleshooting
+
+- Tested against Paseo CLI 0.21.2 on a Linux extension host. A Windows desktop can connect to a Linux host over Remote SSH. Native Windows CLI shims and macOS have not been verified.
+- If the CLI cannot start, set `paseoSidebar.executable` in local or remote user settings to an absolute executable path. Ensure Node is available to the extension host. Check `paseo ls --global` on the same host and account.
+- The selected session shows up to 80 recent timeline entries as plain text. Refresh is periodic while visible. Handle approval prompts in Paseo. If a request times out, inspect the session before resending.
+- An expired cluster allocation may stop the daemon. Reconnect to the new compute node and check the daemon there.
+
+## Privacy and permissions
+
+The extension invokes the installed CLI directly. It requests session metadata from the daemon and filters the list locally. It has no telemetry. Drafts live in the webview while it is open. Prompts are passed as process arguments and may be visible to other users on some shared systems. Never paste credentials. The daemon and provider can retain prompts, access files and execute actions according to their own settings. Provider charges may apply.
+
+## Development
+
+With Node.js 22.22+ and npm, run `npm ci --ignore-scripts`, `npm test` and `npm run package`. See [Contributing](CONTRIBUTING.md) for testing and release instructions.
+
+MIT licensed. Thanks to [Paseo](https://github.com/getpaseo/paseo) for the CLI.
