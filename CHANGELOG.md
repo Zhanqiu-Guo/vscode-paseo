@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — Preview
+
+- Restore compact, wrapping suggestion links while keeping the recent sessions divider.
+
 ## 0.4.0 — Preview
 
 - Use one composer button that switches between send and interrupt as the selected session runs.

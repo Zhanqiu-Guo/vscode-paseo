@@ -6,7 +6,7 @@
 
 1. 打开受信任的 VS Code 工作区。使用 Remote SSH 时，先连到运行 Paseo 的主机。集群用户请确认登录节点与计算节点的区别。
 2. 在该窗口的集成终端检查 `node -v`、`paseo status`、`paseo provider ls`。推荐 Node 22.22 或更新版本和通过 npm 安装的 `@getpaseo/cli`。仅在已经配置过但未运行时执行 `paseo start`。
-3. [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases)，按 Ctrl+Shift+P 执行 **Extensions: Install from VSIX…**。如果文件在远程主机，也可以在该主机的 VS Code 终端执行 `code --install-extension /path/to/vscode-paseo-0.4.0.vsix`。确认扩展装在 SSH 主机上。
+3. [下载 VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases)，按 Ctrl+Shift+P 执行 **Extensions: Install from VSIX…**。如果文件在远程主机，也可以在该主机的 VS Code 终端执行 `code --install-extension /path/to/vscode-paseo-0.4.1.vsix`。确认扩展装在 SSH 主机上。
 4. 0.2.0 可直接升级。若早期原型也在运行，请在扩展面板禁用 `local-tools.paseo-sidebar`，保留 `zhanqiu-guo.vscode-paseo`。保存草稿后执行 **Developer: Reload Window**。点击活动栏的 Paseo 图标，或运行 **Paseo: Open in Editor**。
 
 ## 第一次对话

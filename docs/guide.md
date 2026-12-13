@@ -4,7 +4,7 @@
 
 ## Install and upgrade
 
-Connect to the host that runs Paseo. In a trusted workspace check `node -v`, `paseo status` and `paseo provider ls`. Use Node 22.22+ with the npm CLI and its SDK. Download a [VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases), run **Extensions: Install from VSIX…** and confirm installation on the SSH host. If the VSIX is on the remote machine, run `code --install-extension /path/to/vscode-paseo-0.4.0.vsix` there. Upgrade 0.2 in place. Disable the old prototype `local-tools.paseo-sidebar` if installed. Save drafts before **Developer: Reload Window**.
+Connect to the host that runs Paseo. In a trusted workspace check `node -v`, `paseo status` and `paseo provider ls`. Use Node 22.22+ with the npm CLI and its SDK. Download a [VSIX](https://github.com/Zhanqiu-Guo/vscode-paseo/releases), run **Extensions: Install from VSIX…** and confirm installation on the SSH host. If the VSIX is on the remote machine, run `code --install-extension /path/to/vscode-paseo-0.4.1.vsix` there. Upgrade 0.2 in place. Disable the old prototype `local-tools.paseo-sidebar` if installed. Save drafts before **Developer: Reload Window**.
 
 ## Start a session
 

@@ -661,33 +661,14 @@
         margin: 7px 0 19px;
       }
       #suggest {
-        display: grid;
-        gap: 7px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 6px;
       }
       #suggest button {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        text-align: left;
+        padding: 5px 3px;
         white-space: normal;
-        color: var(--fg);
-        background: var(--surface);
-        border: 1px solid var(--line);
-        padding: 10px 12px;
-        border-radius: 9px;
-      }
-      #suggest button:hover {
-        background: var(--soft);
-        border-color: var(--edge);
-      }
-      #suggest svg {
-        color: var(--accent);
-        flex-shrink: 0;
-      }
-      #suggest button::after {
-        content: "↗";
-        margin-left: auto;
-        color: var(--muted);
+        text-align: left;
       }
       #suggestTitle,
       #recent {
@@ -1264,16 +1245,7 @@
         tr("Explain this project", "介绍这个项目"),
         tr("Review my changes", "审查当前修改"),
       ]) {
-        const b = add($("suggest"), "button", "");
-        const path =
-          $("suggest").children.length === 1
-            ? "M3 5h7l2 3h9v12H3Z"
-            : "M6 3h12v18H6ZM9 8h6M9 12h6M9 16h3";
-        b.innerHTML =
-          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
-          path +
-          '"/></svg>';
-        add(b, "span", label);
+        const b = add($("suggest"), "button", "↗  " + label);
         b.onclick = () => {
           $("text").value = label;
           updateAction();
