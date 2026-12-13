@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { spawn, execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve, delimiter, dirname } from "node:path";
 import { promisify } from "node:util";
@@ -19,19 +19,13 @@ export function executable(setting: string) {
 }
 export function runner(setting: string): Execute {
   return async (args) => {
-    const file = executable(setting);
-    const home = homedir();
-    const path = [
-      ...(setting ? [dirname(file)] : []),
-      join(home, ".local", "bin"),
-      ...(process.env.PATH || "").split(delimiter).filter(isAbsolute),
-    ].join(delimiter);
+    const { file, home, env } = environment(setting);
     try {
       const result = await promisify(execFile)(file, args, {
         cwd: home,
         timeout: 45000,
         maxBuffer: 8 * 1024 * 1024,
-        env: { ...process.env, PATH: path, NO_COLOR: "1" },
+        env,
       });
       return result.stdout.trim();
     } catch (err) {
@@ -121,8 +115,137 @@ export class PaseoClient {
       throw Error("No session ID returned. Refresh before retrying.");
     return created;
   }
+  async permissions(id: string): Promise<RequestInfo[]> {
+    if (!validId(id)) throw Error("Invalid session");
+    const rows = json(await this.execute(["permit", "ls", "--json"]));
+    if (!Array.isArray(rows)) throw Error("Invalid permission list");
+    return rows
+      .filter(
+        (r) =>
+          r?.agentId === id &&
+          typeof r.id === "string" &&
+          /^[a-z0-9_][a-z0-9_.:-]*$/i.test(r.id),
+      )
+      .map(({ id, name, description }) => ({
+        id,
+        name: String(name),
+        description: String(description || "-"),
+      }));
+  }
+  async decide(id: string, request: RequestInfo, allow: boolean) {
+    const matches = (await this.permissions(id)).filter((r) =>
+      r.id.startsWith(request.id),
+    );
+    if (
+      matches.length !== 1 ||
+      JSON.stringify(matches[0]) !== JSON.stringify(request)
+    )
+      throw Error("Request changed. Refresh and review it again.");
+    await this.execute([
+      "permit",
+      allow ? "allow" : "deny",
+      id,
+      request.id,
+      "--json",
+    ]);
+  }
+  async stop(id: string) {
+    if (!validId(id)) throw Error("Invalid session");
+    await this.execute(["stop", id]);
+  }
   logs(id: string) {
     if (!validId(id)) throw Error("Invalid session");
     return this.execute(["logs", id, "--tail", "80", "--no-color"]);
   }
+}
+
+function environment(setting: string) {
+  const file = executable(setting);
+  const home = homedir();
+  const path = [
+    ...(setting ? [dirname(file)] : []),
+    join(home, ".local", "bin"),
+    ...(process.env.PATH || "").split(delimiter).filter(isAbsolute),
+  ].join(delimiter);
+  return { file, home, env: { ...process.env, PATH: path, NO_COLOR: "1" } };
+}
+export type RequestInfo = { id: string; name: string; description: string };
+export type Entry = { role: string; text: string; key?: string };
+export function entry(line: string): Entry | undefined {
+  const item = json(line);
+  if (!item) return;
+  switch (item.type) {
+    case "assistant_message":
+    case "user_message":
+      return typeof item.text === "string"
+        ? {
+            role: item.type === "user_message" ? "user" : "assistant",
+            text: item.text,
+            key: item.messageId,
+          }
+        : undefined;
+    case "tool_call":
+      return {
+        role: "tool",
+        text: [item.name || item.toolName || "Tool", item.status]
+          .filter(Boolean)
+          .join(" · "),
+        key: item.callId,
+      };
+    case "error":
+      return {
+        role: "error",
+        text: String(item.message || item.text || "Agent error"),
+      };
+    default:
+      if (String(item.type).includes("permission"))
+        return { role: "permission", text: "" };
+  }
+}
+export function follow(
+  setting: string,
+  id: string,
+  receive: (e: Entry) => void,
+  failed: () => void,
+) {
+  if (!validId(id)) throw Error("Invalid session");
+  const { file, home, env } = environment(setting);
+  const child = spawn(
+    file,
+    ["logs", id, "--follow", "--tail", "80", "--json"],
+    { cwd: home, env, stdio: ["ignore", "pipe", "pipe"] },
+  );
+  let closed = false,
+    buffer = "";
+  const close = () => {
+    closed = true;
+    child.kill();
+  };
+  const fail = () => {
+    if (!closed) {
+      close();
+      failed();
+    }
+  };
+  child.once("error", fail).once("close", fail);
+  child.stderr.setEncoding("utf8").on("data", (s: string) => {
+    if (/rewound|replaced|observation stopped|missed/i.test(s)) fail();
+  });
+  child.stdout.setEncoding("utf8").on("data", (s: string) => {
+    if (closed) return;
+    buffer += s;
+    const lines = buffer.split("\n");
+    buffer = lines.pop()!;
+    if (buffer.length > 8 * 1024 * 1024) return fail();
+    try {
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const e = entry(line);
+        if (e) receive(e);
+      }
+    } catch {
+      fail();
+    }
+  });
+  return close;
 }

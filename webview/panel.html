@@ -107,6 +107,85 @@
         outline: 1px solid var(--vscode-focusBorder);
         outline-offset: 1px;
       }
+
+      main {
+        white-space: normal;
+        font: inherit;
+        line-height: 1.55;
+      }
+      article {
+        padding: 10px 7px;
+        margin-bottom: 9px;
+        border-bottom: 1px solid var(--vscode-panel-border);
+      }
+      article.user {
+        background: var(--vscode-textBlockQuote-background);
+        border-radius: 8px;
+        white-space: pre-wrap;
+      }
+      article > strong {
+        display: block;
+        color: var(--vscode-textLink-foreground);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+      }
+      article.tool {
+        font: 12px var(--vscode-editor-font-family);
+        color: var(--vscode-descriptionForeground);
+        padding-block: 4px;
+      }
+      article p {
+        margin: 6px 0;
+      }
+      pre,
+      table {
+        display: block;
+        overflow: auto;
+        background: var(--vscode-textCodeBlock-background);
+        padding: 10px;
+        border-radius: 6px;
+      }
+      th,
+      td {
+        padding: 4px;
+        border: 1px solid var(--vscode-panel-border);
+      }
+      code {
+        font-family: var(--vscode-editor-font-family);
+      }
+      .hljs-keyword,
+      .hljs-built_in {
+        color: var(--vscode-symbolIcon-keywordForeground, #b678dd);
+      }
+      .hljs-string,
+      .hljs-number {
+        color: var(--vscode-charts-orange);
+      }
+      .hljs-title {
+        color: var(--vscode-textLink-foreground);
+      }
+      .hljs-comment {
+        opacity: 0.75;
+      }
+      #requests {
+        overflow: auto;
+        max-height: 26vh;
+      }
+      #requests section {
+        border-left: 2px solid var(--vscode-editorWarning-foreground);
+        padding: 8px;
+        overflow-wrap: anywhere;
+      }
+      #requests p {
+        white-space: pre-wrap;
+      }
+      #requests button {
+        margin-right: 6px;
+      }
+      #stop {
+        color: var(--vscode-errorForeground);
+      }
     </style>
   </head>
   <body>
@@ -121,6 +200,7 @@
       <p id="help"></p>
     </section>
     <main id="messages" tabindex="0" hidden></main>
+    <aside id="requests" hidden></aside>
     <small role="alert" id="error"></small>
     <textarea
       id="text"
@@ -132,9 +212,11 @@
       <select id="provider" aria-label="Provider">
         <option value="codex">Codex</option>
         <option value="claude">Claude Code</option></select
-      ><small>Ctrl ↵</small><button id="send" disabled></button>
+      ><small>Ctrl ↵</small><button id="stop" hidden></button
+      ><button id="send" disabled></button>
     </div>
     <script nonce="NONCE">
+      /*RENDER*/
       const api = acquireVsCodeApi(),
         $ = (id) => document.getElementById(id);
       const tr = (en, zh) => (document.documentElement.lang === "zh" ? zh : en);
@@ -151,56 +233,147 @@
       let current = "",
         ready = false,
         busy = false,
-        drafts = new Map();
+        drafts = new Map(),
+        sentText = "",
+        last = null;
+      const log = $("messages");
+      $("stop").textContent = tr("Stop", "停止");
       function lock(value) {
         busy = value;
-        for (const key of ["refresh", "sessions", "scope", "text", "provider"])
+        for (const key of ["refresh", "sessions", "scope", "provider", "stop"])
           $(key).disabled = value;
         $("send").disabled = value || !ready;
       }
-      function request(type) {
+      function request(type, request) {
         if (
           busy ||
           (type === "send" && (!$("text").value.trim() || $("send").disabled))
         )
           return;
         lock(true);
+        if (type === "send") sentText = $("text").value;
         api.postMessage({
           type,
+          request,
           id: $("sessions").value,
           all: $("scope").checked,
           provider: $("provider").value,
-          text: type === "send" ? $("text").value : "",
+          text: type === "send" ? sentText : "",
         });
       }
       $("scope").onchange = () => request("scope");
       $("refresh").onclick = () => request("refresh");
       $("sessions").onchange = () => request("select");
       $("send").onclick = () => request("send");
+      $("stop").onclick = () => request("stop");
       $("text").onkeydown = (e) => {
         if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === "Enter")
           request("send");
       };
+      function add(parent, tag, text) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      }
+      function draw(entries) {
+        const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+        const changed = new Set();
+        for (const e of entries) {
+          if (
+            e.role === "assistant" &&
+            last?.role === e.role &&
+            e.key === last.key &&
+            last.text.length < 100000
+          ) {
+            last.text += e.text;
+          } else {
+            const article = add(log, "article", "");
+            article.className = e.role;
+            if (e.role !== "tool")
+              add(
+                article,
+                "strong",
+                e.role === "user"
+                  ? tr("YOU", "你")
+                  : e.role === "error"
+                    ? tr("ERROR", "错误")
+                    : tr("ASSISTANT", "助手"),
+              );
+            last = { ...e, node: add(article, "section", "") };
+          }
+          changed.add(last);
+          while (log.children.length > 160) log.firstChild.remove();
+        }
+        for (const item of changed) {
+          if (item.role !== "assistant") {
+            item.node.textContent = item.text;
+            continue;
+          }
+          item.node.innerHTML = window.renderMarkdown(item.text);
+          for (const pre of item.node.querySelectorAll("pre")) {
+            const button = document.createElement("button");
+            button.textContent = tr("Copy code", "复制代码");
+            button.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(pre.textContent);
+                button.textContent = tr("Copied", "已复制");
+              } catch {
+                const range = document.createRange();
+                range.selectNodeContents(pre);
+                const s = getSelection();
+                s.removeAllRanges();
+                s.addRange(range);
+                button.textContent = tr("Press Ctrl+C", "请按 Ctrl+C");
+              }
+            };
+            pre.before(button);
+          }
+        }
+        if (follow) log.scrollTop = log.scrollHeight;
+      }
+      function review(items) {
+        const box = $("requests");
+        box.replaceChildren();
+        box.hidden = !items.length;
+        for (const item of items) {
+          const card = add(box, "section", "");
+          add(card, "strong", item.name);
+          add(card, "p", item.description);
+          add(card, "button", tr("Review & allow", "审阅并允许")).onclick =
+            () => request("allow", item.id);
+          add(card, "button", tr("Deny", "拒绝")).onclick = () =>
+            request("deny", item.id);
+        }
+      }
       window.addEventListener("message", ({ data: m }) => {
         if (m.sent) {
-          $("text").value = "";
+          if ($("text").value === sentText) $("text").value = "";
           drafts.delete(current);
+          return;
+        }
+        if (m.stream) {
+          if (m.id === current) draw(m.stream);
+          return;
+        }
+        if (m.offline) {
+          $("error").textContent = tr("Reconnecting…", "正在重新连接…");
           return;
         }
         if (m.error) {
           ready = false;
           $("error").textContent = m.error;
-          lock(false);
+          if (m.manual !== false) lock(false);
           return;
         }
-        if (!m.agents) return;
+        if (!m.agents || (busy && m.manual === false)) return;
         ready = true;
         $("error").textContent = "";
-        const list = $("sessions"),
-          log = $("messages"),
-          follow =
-            current !== m.id ||
-            log.scrollHeight - log.scrollTop - log.clientHeight < 50;
+        const list = $("sessions");
+        if (current !== m.id || m.reset) {
+          last = null;
+          log.replaceChildren();
+        }
         if (current !== m.id) {
           drafts.set(current, $("text").value);
           $("text").value = drafts.get(m.id) || "";
@@ -212,14 +385,13 @@
         const agent = m.agents.find((a) => a.id === current);
         $("scope").checked = m.all;
         $("provider").hidden = !!current;
+        $("stop").hidden = !current;
         $("start").hidden = !!current;
         log.hidden = !current;
         $("context").textContent = [agent?.provider, agent?.status, m.folder]
           .filter(Boolean)
           .join(" · ");
-        const content = m.log || tr("Waiting for output…", "等待回复…");
-        if (log.textContent !== content) log.textContent = content;
-        if (follow) log.scrollTop = log.scrollHeight;
+        review(m.permissions || []);
         lock(false);
       });
       request("refresh");

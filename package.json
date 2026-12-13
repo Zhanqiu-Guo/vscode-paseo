@@ -2,7 +2,7 @@
   "name": "vscode-paseo",
   "displayName": "Sidebar for Paseo (Unofficial)",
   "description": "Manage Codex and Claude Code sessions in a VS Code sidebar through the Paseo CLI, including over Remote SSH.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "zhanqiu-guo",
   "license": "MIT",
   "repository": {
@@ -66,7 +66,7 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/build.cjs",
     "test": "npm run build && node --test tests/*.test.cjs",
     "vscode:prepublish": "npm run build",
     "package": "vsce package --no-dependencies --pre-release"
@@ -75,7 +75,10 @@
     "@types/node": "22.20.8",
     "@types/vscode": "1.85.0",
     "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "highlight.js": "11.12.0",
     "jsdom": "26.1.0",
+    "markdown-it": "15.0.3",
     "prettier": "3.10.2",
     "typescript": "5.9.3"
   },

@@ -19,7 +19,7 @@ The first folder in a multi-root window is the starting directory. **All project
 
 - Tested against Paseo CLI 0.21.2 on a Linux extension host. A Windows desktop can connect to a Linux host over Remote SSH. Native Windows CLI shims and macOS have not been verified.
 - If the CLI cannot start, set `paseoSidebar.executable` in local or remote user settings to an absolute executable path. Ensure Node is available to the extension host. Check `paseo ls --global` on the same host and account.
-- The selected session shows up to 80 recent timeline entries as plain text. Refresh is periodic while visible. Handle approval prompts in Paseo. If a request times out, inspect the session before resending.
+- The sidebar loads 80 recent timeline entries and follows new events while visible. Markdown and code highlighting run locally. Inline HTML and external images are disabled. Use **Stop** to interrupt the selected session. Review individual requests in the confirmation dialog. If the summary lacks context, inspect the operation in Paseo before deciding. If a request times out, inspect the session before resending.
 - An expired cluster allocation may stop the daemon. Reconnect to the new compute node and check the daemon there.
 
 ## Privacy and permissions

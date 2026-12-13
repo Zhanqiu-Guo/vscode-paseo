@@ -9,3 +9,6 @@ package-lock.json
 assets/icon.svg
 CONTRIBUTING.md
 *.vsix
+
+scripts/**
+webview/render.js
